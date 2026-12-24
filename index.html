@@ -271,6 +271,8 @@ if(!(window.google && google.script) && /^https?:$/.test(location.protocol) && !
   .switch input:focus-visible+span{outline:2px solid var(--acc)}
   .avz{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:14px;padding:16px;margin:0 0 16px}
   .avz-t{font-weight:700;font-size:17px;line-height:1.3} .avz p{margin:4px 0 12px;font-size:15px;line-height:1.45}
+  .av-res{background:var(--bg);border-radius:12px;padding:14px;margin:4px 0 10px} .av-res p,.av-det p{margin:6px 0 0;font-size:14px;line-height:1.45}
+  .av-res ol,.av-det ol{margin:6px 0 0;padding-left:20px;font-size:14px;line-height:1.5} .av-det{padding:10px 0} .av-det summary{font-weight:600;font-size:15px;cursor:pointer;min-height:32px}
   .inst{position:fixed;inset:0;z-index:300;background:var(--bg);overflow:auto;display:flex;padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom))}
   .inst-in{margin:auto;max-width:400px;width:100%} .inst img{border-radius:20px;display:block;margin-bottom:20px}
   .inst h1{font-size:26px;line-height:1.2;margin:0 0 14px;letter-spacing:-.01em} .inst p,.inst li{font-size:17px;line-height:1.5}
@@ -1207,7 +1209,7 @@ if(!(window.google && google.script) && /^https?:$/.test(location.protocol) && !
   var SEM_LINK = !NO_GOOGLE && !APP && (window.EJC_API !== undefined || /\.github\.io$/.test(location.hostname));
   var DEMO = !NO_GOOGLE && !APP;
   function chamarHttp(fnName, args, ctx, ok, no){
-    fetch(String(window.EJC_API).trim(), { method:"POST", credentials:"omit", redirect:"follow", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify({ n:fnName, a:args, c:ctx }) })
+    fetch(String(window.EJC_API).trim(), { method:"POST", credentials:"omit", redirect:"follow", keepalive:fnName==="testarAparelho", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify({ n:fnName, a:args, c:ctx }) })
       .then(function(r){ return r.text(); }).then(function(t){
         var j; try{ j = JSON.parse(t); }catch(e){ throw new Error(/simult/i.test(t) ? "simultaneous" : "NetworkError: resposta inesperada do servidor"); }
         if(j.e) no(new Error(j.e)); else ok(j.r);
@@ -2426,15 +2428,39 @@ if(!(window.google && google.script) && /^https?:$/.test(location.protocol) && !
     AV.sub = null; LS.del("ejcAvisoReg"); callServer("removerAparelho", s.endpoint).catch(function(){}); s.unsubscribe().catch(function(){}); render();
   }
   function avTestar(){
-    if(AV.testando) return; AV.testando = true; render();
-    toast("Bloqueie a tela agora. O aviso chega em uns 10 segundos.", { ms:6000 });
-    avSincronizar(true).then(function(){ return callServer("testarAparelho", AV.sub.endpoint); }).then(function(r){
-      AV.testando = false; var c = r && r.codigo;
-      if(c>=200 && c<300) toast("Aviso enviado ✓ Se não apareceu, veja se o celular está em “Não perturbe”.", { ms:9000 });
-      else toast(c===404 || c===410 ? "O registro deste celular venceu. Desligue e ligue os avisos de novo." : "O aviso não saiu (código "+c+").", { err:true, ms:9000 });
-      avRedesenhar();
-    }).catch(function(e){ AV.testando = false; toast(msgErro(e) || "Não foi possível testar.", { err:true, ms:8000 }); avRedesenhar(); });
+    if(AV.testando || !AV.sub) return; AV.testando = true; AV.sit = null; avMostrar();
+    // o pedido sai na hora: depois dele o app pode ser fechado
+    var t = callServer("testarAparelho", AV.sub.endpoint);
+    setTimeout(function(){ if(AV.testando) toast("Pode fechar o app e bloquear a tela. O aviso chega em uns 15 segundos.", { ms:9000 }); }, 2000);
+    t.then(function(){ return new Promise(function(r){ setTimeout(r, 5000); }); }).catch(function(e){ toast(msgErro(e) || "Não foi possível testar.", { err:true, ms:8000 }); })
+      .then(function(){ AV.testando = false; avVerSituacao(); });
+    toast("Enviando o pedido de teste… espere 2 segundos.", { ms:2000 });
   }
+  function avMostrar(){ var el = document.getElementById("av-sit"); if(el){ var d = el.querySelector("details"), ab = d && d.open; el.innerHTML = avSituacaoHTML(); d = el.querySelector("details"); if(d && ab) d.open = true; avLigarSit(); } }
+  function avVerSituacao(){
+    if(!AV.sub){ avMostrar(); return; }
+    callServer("situacaoAparelho", AV.sub.endpoint).then(function(s){
+      AV.sit = s; avMostrar();
+      if(s && !s.registrado) avSincronizar(true).then(avVerSituacao2, function(){});
+    }).catch(function(){ avMostrar(); });
+  }
+  function avVerSituacao2(){ if(AV.sit){ AV.sit.registrado = true; avMostrar(); } }
+  function horaSeg(ms){ var d = new Date(ms); return pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds()); }
+  function avSituacaoHTML(){
+    var s = AV.sit, h = '<div class="trow"><div><div class="a">Testar com o app fechado</div><div class="b">Toque, espere 2 segundos, feche o app e bloqueie a tela. Depois volte aqui para ver o resultado.</div></div><button class="btn" id="c-avt"'+(AV.testando?' disabled':'')+'>'+(AV.testando ? 'Enviando…' : 'Testar')+'</button></div>';
+    if(s && s.enviado && !AV.testando){
+      var saiu = s.codigo>=200 && s.codigo<300, chegou = saiu && s.chegou && s.chegou >= s.enviado-8000;
+      h += '<div class="av-res"><b>'+(!saiu ? 'O último aviso não saiu do servidor' : chegou ? 'O último aviso chegou a este celular' : 'O último aviso saiu, mas não chegou aqui')+'</b><p>Enviado às '+horaSeg(s.enviado)+(chegou ? ', chegou às '+horaSeg(s.chegou) : '')+'. Código '+s.codigo+'.</p>'
+        + (!saiu ? '<p>'+(s.codigo===404 || s.codigo===410 ? 'O registro venceu: desligue e ligue os avisos de novo.' : 'Mande este código para quem cuida do app.')+'</p>'
+          : IOS ? '<p>'+(chegou ? 'Se não tocou, veja a chave de silencioso, o modo Foco e Ajustes › Notificações › Painel EJC › Sons.' : 'Veja se o iPhone está com internet e se as notificações do Painel EJC estão permitidas em Ajustes.')+'</p>'
+          : chegou ? '<p>Se não tocou ou não vibrou, falta liberar no Android:</p>'+avPassosSom() : '<p>O Android está segurando o app para economizar bateria:</p>'+avPassosBateria())+'</div>';
+    }
+    if(ANDROID) h += '<details class="av-det"><summary>Se não tocar ou não vibrar com o app fechado</summary><p><b>Bateria</b></p>'+avPassosBateria()+'<p><b>Som e vibração</b></p>'+avPassosSom()+'</details>';
+    return h;
+  }
+  function avPassosBateria(){ return '<ol><li>Abra Configurações do celular › Aplicativos › <b>Chrome</b> › Bateria e escolha <b>Sem restrições</b>.</li><li>Faça o mesmo no <b>Painel EJC</b>, se ele aparecer na lista.</li><li>Em Xiaomi, Redmi ou Poco, ligue também <b>Início automático</b>. Em Samsung, tire os dois de “Apps em suspensão”.</li></ol>'; }
+  function avPassosSom(){ return '<ol><li>Segure o dedo no aviso, ou no ícone do <b>Painel EJC</b>, e abra as configurações de notificação.</li><li>Deixe como <b>Alertas</b> (não “Silencioso”) e ligue <b>Vibrar</b> e <b>Tela de bloqueio</b>.</li><li>Desligue o “Não perturbe” e aumente o volume das notificações.</li></ol>'; }
+  function avLigarSit(){ on("c-avt","click", avTestar); }
   function avNegado(){ return IOS ? "Abra Ajustes do iPhone › Notificações › Painel EJC e ligue “Permitir Notificações”." : "Segure o dedo no ícone do Painel › Informações do app › Notificações e ligue."; }
   function avCartaoHTML(){
     if(!avSuporta() || !AV.pronto || avLigado() || S.telao || (IOS && !INSTALADO)) return "";
@@ -2450,11 +2476,12 @@ if(!(window.google && google.script) && /^https?:$/.test(location.protocol) && !
     var txt = on_ ? 'Ligados neste celular' : !avSuporta() ? (IOS && !INSTALADO ? 'Primeiro coloque o Painel na Tela de Início' : IOS ? 'Precisa do iOS 16.4 ou mais novo' : 'Este navegador não recebe avisos') : Notification.permission==="denied" ? avNegado() : 'Desligados neste celular';
     return '<div class="trow"><div><div class="a">Avisos com a tela bloqueada</div><div class="b">'+txt+'</div></div>'
       + (on_ ? '<button class="btn" id="c-avoff">Desligar</button>' : avSuporta() && Notification.permission!=="denied" ? '<button class="btn primary" data-avz>Ligar</button>' : '')+'</div>'
-      + (on_ ? '<div class="trow"><div><div class="a">Testar com a tela bloqueada</div><div class="b">Toque, bloqueie o celular e espere 10 segundos</div></div><button class="btn" id="c-avt"'+(AV.testando?' disabled':'')+'>'+(AV.testando ? 'Enviando…' : 'Testar')+'</button></div>' : '');
+      + (on_ ? '<div id="av-sit">'+avSituacaoHTML()+'</div>' : '');
   }
   function avLigarBotoes(){
     document.querySelectorAll("[data-avz]").forEach(function(b){ b.addEventListener("click", avLigar); });
-    on("c-avoff","click", avDesligar); on("c-avt","click", avTestar);
+    on("c-avoff","click", avDesligar); avLigarSit();
+    if(document.getElementById("av-sit") && !AV.testando && Date.now()-(AV.viu||0) > 8000){ AV.viu = Date.now(); avVerSituacao(); }
   }
   // No celular, fora do app instalado: mostra como instalar antes de tudo.
   function instalarTela(){
@@ -5756,7 +5783,7 @@ if(!(window.google && google.script) && /^https?:$/.test(location.protocol) && !
     // "passaram do horário" mudarem de cor mesmo sem ninguém editar.
     // A trava de tela é liberada pelo navegador quando a aba some: pede de novo ao voltar.
     window.addEventListener("online", function(){ refresh(); });   // a internet voltou: busca na hora
-    document.addEventListener("visibilitychange", function(){ if(!document.hidden){ tick(); refresh(); manterTelaLigada(); } });
+    document.addEventListener("visibilitychange", function(){ if(!document.hidden){ if(document.getElementById("av-sit") && !AV.testando) avVerSituacao(); tick(); refresh(); manterTelaLigada(); } });
     document.addEventListener("keydown", function(e){
       if(e.key!=="Escape") return;
       if(EQ.aberto && !S.modal){ fecharEq(); return; }
