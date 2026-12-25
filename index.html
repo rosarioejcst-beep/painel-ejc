@@ -60,8 +60,7 @@ if(!(window.google && google.script) && /^https?:$/.test(location.protocol) && !
   .statusline .dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px;background:var(--acc);vertical-align:middle}
   .statusline.err{color:var(--red)} .statusline.err .dot{background:var(--red)}
   .sup-med{color:var(--acc);font-weight:600}
-  .operator{display:flex;gap:10px;align-items:center;margin:-12px 0 20px;font-size:13px;color:var(--dim)}
-  .operator input{flex:1;min-width:0;background:none;border:0;border-bottom:1px solid var(--line-2);color:var(--ink);font:500 16px var(--sans);padding:6px 0}
+  .conta i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--acc-ink);font:700 15px/1 var(--sans)}
 
   /* botões */
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 14px;font:600 14px var(--sans);border-radius:var(--r);border:1px solid var(--line-2);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap;text-decoration:none}
@@ -791,6 +790,7 @@ body.sol .topbar{background:#FFD43B;margin:calc(-20px - env(safe-area-inset-top)
   --ink:#1E1B16;--muted:#1E1B16;--dim:#40371F;--acc:#1E1B16;--red:#9A1B10;--surface-2:#FFE27A;color:#1E1B16}
 body.sol .topbar .brand-txt h1{font-size:18px;font-weight:700}
 body.sol .topbar .ibtn{width:40px}
+body.sol .topbar .conta i{background:#1E1B16;color:#FFD43B}
 body.sol .vcap-acts .btn.concluir{background:#176537;border-color:#176537;color:#fff}
 .t-logo{width:46px;height:46px;border-radius:50%;background:#fff;object-fit:contain;padding:4px;margin-right:10px;flex:none}
 body.sol[data-tab=agora].colado .topbar{border-radius:0;margin-bottom:0}
@@ -807,12 +807,99 @@ body.sol #nowcard .prog-bar{display:none}
 .solw svg{display:block;width:100%;height:100%} .solw svg path{stroke:var(--cor);stroke-width:6.2;stroke-linecap:round} .solw svg .r{stroke:#EAE3CD;transition:stroke .5s} .solw svg .r.on{stroke:var(--cor)}
 [data-est=acabando] .solw{--cor:#EE7A00} [data-est=fim] .solw,[data-est=passou] .solw{--cor:#D4261A} [data-est=espera] .solw{--cor:#2563C9}
 .cometa{display:none;transform-origin:130px 130px} [data-est=passou] .solw .r,[data-est=passou] .solw .r.on{stroke:#F6CFCA} [data-est=passou] .cometa{display:block;animation:roda 3s steps(60) infinite}
-[data-est=espera] .solw .r.on{animation:raio 3.6s ease-in-out infinite}
-@keyframes roda{to{transform:rotate(360deg)}} @keyframes raio{50%{opacity:.35}}
+/* esperando: duas luzes saem de baixo, sobem uma por cada lado, cruzam no alto e descem */
+.mal{display:none;transform-origin:130px 130px} [data-est=espera] .solw .r,[data-est=espera] .solw .r.on{stroke:#CFDDF6}
+[data-est=espera] .mal{display:block;animation:malA 6s steps(60) infinite} [data-est=espera] .mal.b{animation-name:malB}
+@keyframes roda{to{transform:rotate(360deg)}} @keyframes malA{from{transform:rotate(180deg)}to{transform:rotate(540deg)}} @keyframes malB{from{transform:rotate(180deg)}to{transform:rotate(-180deg)}}
 body.sol :is(#nowcard,.tv-now) .eyebrow{display:inline-block;background:#1F8A4C;color:#fff!important;border-radius:99px;padding:5px 14px;font-weight:600}
 body.sol #nowcard .eyebrow{font-size:15px;margin-bottom:6px} body.sol :is(#nowcard,.tv-now)[data-est=andando] .eyebrow{background:#17703C} body.sol :is(#nowcard,.tv-now)[data-est=acabando] .eyebrow{background:#A34A00} body.sol :is(#nowcard,.tv-now):is([data-est=fim],[data-est=passou]) .eyebrow{background:#C3221A} body.sol :is(#nowcard,.tv-now)[data-est=espera] .eyebrow{background:#1F55B0}
 body.sol .minibar .c{border-radius:99px;padding:3px 10px;color:#fff!important;background:#17703C} body.sol[data-est=acabando] .minibar .c{background:#A34A00} body.sol:is([data-est=fim],[data-est=passou]) .minibar .c{background:#C3221A} body.sol[data-est=espera] .minibar .c{background:#1F55B0}
 body.sol .tv-now[data-est=espera] .tv-timer{color:#1E1B16!important}
+/* visitas: Jesus, Maria e os santos se revezam, com um gesto e uma fala por vez */
+.visita,.visita-fala{position:absolute;pointer-events:none}
+.visita{right:-14%;bottom:-4%;width:36%;height:48%;overflow:hidden;border-radius:0 0 24px 24px;z-index:1}
+.visita-fala{right:23%;bottom:0;z-index:2;background:#1E1B16;color:#fff;font:600 14px/1.2 var(--sans);letter-spacing:0;text-align:left;white-space:normal;width:max-content;max-width:200px;text-wrap:balance;padding:8px 12px;border-radius:14px 14px 4px 14px;opacity:0}
+.visita-fala{animation:visFala 8s linear var(--d) both} .visita-fala b{display:block;color:#FFD43B;font-size:.86em;font-weight:500;margin-bottom:2px}
+.visita svg{transform:translateY(105%);animation:visSobe 8s ease-in-out var(--d) both}
+.v-g{display:none}
+[data-g=joinha] .g-andando,[data-g=reza] .g-andando,[data-g=relogio] .g-relogio,[data-g=aceno] .g-fim,[data-g=abre] .g-passou{display:block}
+.v-aceno{transform-origin:107px 100px;animation:visAcena .8s ease-in-out infinite} .v-ombros{animation:visOmbros 1.4s ease-in-out infinite}
+@keyframes visAcena{0%,100%{transform:rotate(3deg)}50%{transform:rotate(-13deg)}}
+@keyframes visOmbros{50%{transform:translateY(-4px)}}
+.solw .visita path{stroke:none;stroke-width:0}
+.solw .visita :is(.v-boca,.v-sobr,.v-borda,.v-manga,.v-mao,.v-dedo,.v-pulseira,.v-pont){fill:none;stroke:#5B371F;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.solw .visita .v-boca{stroke:#8E3F2C} .solw .visita .v-boca.clara{stroke:#F3CDAA}
+.solw .visita .v-borda{stroke:#6B5E43;stroke-width:19} .solw .visita .v-manga{stroke-width:16} .solw .visita .v-tunica{stroke:#FFF8E8} .solw .visita .v-azul{stroke:#3E74CB} .solw .visita .v-verde{stroke:#4F7A4A} .solw .visita .v-marrom{stroke:#7B5232} .solw .visita .v-vermelho{stroke:#C93A2E}
+.solw .visita .v-mao{stroke:#E0AC7E;stroke-width:10} .solw .visita .v-dedo{stroke:#E0AC7E;stroke-width:5} .solw .visita .v-pulseira{stroke:#1E1B16;stroke-width:6} .solw .visita .v-pont{stroke:#1E1B16;stroke-width:1.5}
+.v-toque{transform-origin:102px 138px;animation:visToque .9s ease-in-out infinite} .v-olhos{transform-origin:60px 46px;animation:visPisca 2.6s linear infinite}
+@keyframes visSobe{0%{transform:translateY(105%)}8%,90%{transform:none}98%,100%{transform:translateY(105%)}}
+@keyframes visFala{0%,8%{opacity:0}13%,86%{opacity:1}91%,100%{opacity:0}}
+@keyframes visToque{50%{transform:rotate(9deg)}}
+@keyframes visPisca{0%,92%,100%{transform:none}96%{transform:scaleY(.1)}}
+body.sol:has(#b-conta) #nowcard .visita{width:44%;height:58.7%;right:-24%}
+body.sol .tv-now .visita{right:0} body.sol .tv-now .visita-fala{right:37%;font-size:2.2vh;max-width:28vh}
+@media (prefers-reduced-motion:reduce){.visita svg,.visita svg *{animation:none!important} .visita svg{transform:none} .visita-fala{animation:none!important;opacity:1}}
+/* cenas engraçadas na parte de baixo: não recebem toque, então os botões continuam funcionando */
+.graca{position:fixed;left:0;right:0;bottom:0;height:290px;overflow:hidden;pointer-events:none;z-index:106;font-family:var(--sans)}
+.g-fig{position:absolute;left:50%;bottom:0;width:max-content;display:flex;flex-direction:column;align-items:center;animation:gPassa 8s linear both}
+.graca.espia .g-fig{animation:gEspia 8s ease-in-out both}
+.graca.fica .g-fig{animation:gEspia 8s ease-in-out both}
+.g-semente{animation:gCai 1.2s ease-in infinite} .g-semente.b{animation-delay:-.6s}
+@keyframes gCai{0%{transform:translate(-8px,-14px);opacity:0}20%{opacity:1}85%{opacity:1}100%{transform:translate(10px,66px);opacity:0}}
+.g-fala{max-width:240px;margin-bottom:8px;padding:9px 14px;border-radius:16px;background:#1E1B16;color:#fff;border:2px solid #FFD43B;font-size:16px;font-weight:600;line-height:1.25;text-align:center;text-wrap:balance} .g-fala b{display:block;color:#FFD43B;font-size:13px;font-weight:500}
+.g-cena{display:flex} .g-cena svg{display:block;height:auto;overflow:visible}
+.graca :is(.v-boca,.v-sobr,.v-borda,.v-manga,.v-mao,.v-dedo,.v-pulseira,.v-pont,.g-pe,.g-ferro,.g-raio,.g-quadro){fill:none;stroke:#5B371F;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.graca .v-boca{stroke:#8E3F2C} .graca .v-boca.clara{stroke:#F3CDAA}
+.graca .v-borda{stroke:#6B5E43;stroke-width:16} .graca .v-manga{stroke-width:13} .graca.espia .v-borda{stroke-width:19} .graca.espia .v-manga{stroke-width:16} .graca .v-tunica{stroke:#FFF8E8} .graca .v-azul{stroke:#3E74CB}
+.graca .v-mao{stroke:#E0AC7E;stroke-width:9} .graca .v-dedo{stroke:#E0AC7E;stroke-width:5} .graca .v-pulseira{stroke:#1E1B16;stroke-width:6} .graca .v-pont{stroke:#1E1B16;stroke-width:1.5}
+.graca .g-pe{stroke-width:7} .graca .g-ferro{stroke:#40371F;stroke-width:4} .graca .g-raio{stroke:#A89B74;stroke-width:1.5} .graca .g-quadro{stroke:#D4261A;stroke-width:5}
+.g-roda{animation:roda .9s linear infinite} .g-capa{transform-origin:104px 78px;animation:gCapa .5s ease-in-out infinite alternate}
+.g-pula{transform-origin:60px 190px;animation:gPula .25s ease-in-out infinite alternate}
+.g-perna{transform-origin:60px 126px;animation:gPerna .5s ease-in-out infinite alternate} .g-perna.b{animation-direction:alternate-reverse}
+.g-braco{transform-origin:74px 84px;animation:gBraco .5s ease-in-out infinite alternate} .g-braco.b{transform-origin:46px 84px;animation-direction:alternate-reverse}
+.g-salto{transform-origin:60px 190px;animation:gSalto 2.4s ease-in-out infinite} .g-rede{transform-origin:110px 40px;animation:gRede 1.8s ease-in-out infinite alternate} .g-treme{animation:gTreme .3s ease-in-out infinite alternate}
+@keyframes gSalto{0%,55%,100%{transform:none}65%{transform:rotate(-7deg)}78%{transform:translateY(-20px) rotate(4deg)}90%{transform:none}}
+@keyframes gRede{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes gTreme{to{transform:translateY(-2px)}}
+.e-toca{animation:eToca .45s ease-in-out infinite alternate} .e-balanca{transform-origin:60px 130px;animation:eBalanca 1.2s ease-in-out infinite alternate}
+.e-nota{animation:eNota 2s ease-out infinite} .e-nota.b{animation-delay:-1s} .e-chama{transform-origin:60px 101px;animation:eChama .6s ease-in-out infinite alternate}
+@keyframes eToca{from{transform:translateY(-3px)}to{transform:translateY(4px)}}
+@keyframes eBalanca{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes eNota{0%{transform:translateY(10px);opacity:0}30%{opacity:1}100%{transform:translateY(-22px);opacity:0}}
+@keyframes eChama{from{transform:scale(.92,1)}to{transform:scale(1.05,1.12)}}
+@keyframes gPassa{0%{transform:translateX(calc(-50% - 50vw - 140px))}25%{transform:translateX(calc(-50% - 36px))}75%{transform:translateX(calc(-50% + 36px))}100%{transform:translateX(calc(-50% + 50vw + 140px))}}
+@keyframes gEspia{0%,100%{transform:translate(-50%,105%)}10%,90%{transform:translate(-50%,0)}35%{transform:translate(-56%,0)}65%{transform:translate(-44%,0)}}
+@keyframes gCapa{from{transform:rotate(-5deg)}to{transform:rotate(7deg)}}
+@keyframes gPula{from{transform:rotate(5deg)}to{transform:translateY(-7px) rotate(5deg)}}
+@keyframes gPerna{from{transform:rotate(34deg)}to{transform:rotate(-34deg)}}
+@keyframes gBraco{from{transform:rotate(24deg)}to{transform:rotate(-24deg)}}
+body:has(.overlay,.inst,.carta,#chat-root .drawer,.med-alerta,.med-banner,.guia) .graca{display:none}
+@media (prefers-reduced-motion:reduce){.graca *{animation:none!important} .g-fig{transform:translateX(-50%)}}
+/* mensagem do Chefe: notificação fechada no alto; o texto só aparece ao abrir */
+.chefe{position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;max-width:460px;margin:0 auto;z-index:107;display:flex;gap:12px;background:#1E1B16;color:#fff;border-radius:22px;align-items:center;box-shadow:0 10px 30px rgba(30,27,22,.35);font-family:var(--sans);animation:chefeDesce .4s ease-out}
+body.dark .chefe{background:#2E281C} body.telao :is(.chefe,.carta){display:none}
+.chefe-f{flex:none;width:48px;height:48px;border-radius:50%;overflow:hidden;background:#FFF6D6} .chefe-f svg{display:block;width:100%;height:100%}
+.chefe-f :is(.v-boca,.v-sobr){fill:none;stroke:#5B371F;stroke-width:1.8;stroke-linecap:round} .chefe-f .v-boca.clara{stroke:#F3CDAA}
+.chefe-t{flex:1;min-width:0} .chefe-q{display:flex;justify-content:space-between;gap:12px;padding-right:8px;font-size:13px;color:#EFE6C8} .chefe-q b{color:#FFD43B;font-size:14px;font-weight:600}
+.chefe-r{display:block;margin-top:2px;font-size:16px;line-height:1.35;color:#fff}
+.chefe button{border:0;background:none;color:#EFE6C8;font:400 16px var(--sans);cursor:pointer}
+.chefe .chefe-a{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:14px;text-align:left;position:relative}
+.chefe::after{content:"";position:absolute;inset:-4px;border:4px solid #FFD43B;outline:2px solid #1E1B16;border-radius:26px;pointer-events:none;animation:chefePisca 1.6s ease-in-out infinite}
+.chefe-n{position:absolute;left:46px;top:10px;width:22px;height:22px;border-radius:50%;background:#D4261A;color:#fff;font-size:13px;font-weight:700;line-height:22px;text-align:center;animation:chefePula 1.6s ease-in-out infinite}
+.chefe.mini{top:auto;bottom:calc(96px + env(safe-area-inset-bottom));left:auto;right:16px;border-radius:50%} .chefe.mini::after{border-radius:50%} .chefe.mini .chefe-a{padding:6px} .chefe.mini .chefe-n{left:42px;top:0}
+.chefe.mini .chefe-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body:not(.telao):has(.chefe):not(:has(.med-alerta,.med-banner,.guia)) #app{margin-top:92px}
+body:has(.overlay,.inst,#chat-root .drawer,.med-alerta,.med-banner,.guia) .chefe{display:none}
+@keyframes chefePisca{0%,100%{opacity:1}50%{opacity:.1}}
+@keyframes chefePula{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+.carta{position:fixed;inset:0;z-index:107;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(30,27,22,.65);font-family:var(--sans);animation:cartaAbre .3s ease-out}
+.carta-c{width:100%;max-width:400px;max-height:100%;overflow-y:auto;background:var(--surface);color:var(--ink);border-radius:28px;padding:26px 24px 20px;text-align:center}
+.carta .chefe-f{display:block;width:88px;height:88px;margin:0 auto 10px} .carta h2{margin:0 0 14px;font-size:22px;font-weight:700;line-height:1.2}
+.carta p{margin:0 0 14px;font-size:17px;line-height:1.6;text-align:left;text-wrap:pretty} .carta .carta-v{text-align:center;margin:18px 0;font-size:14px;color:var(--muted)}
+.carta button{width:100%;min-height:52px;border:0;border-radius:18px;background:#FFD43B;color:#1E1B16;font:600 17px var(--sans);cursor:pointer}
+@keyframes cartaAbre{from{opacity:0}to{opacity:1}}
+@keyframes chefeDesce{from{transform:translateY(-130%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.chefe,.chefe::after,.chefe-n,.carta,.chefe-f .v-olhos{animation:none}}
 /* roteiro corrido, sem manhã / tarde / noite */
 body.sol .period{display:none}
 .msg.indo .tx{opacity:.75} .msg .st{display:block;font-size:12px;margin-top:3px} .msg.falhou{background:var(--f-rosa)!important;color:var(--ink)!important} .msg.falhou .who,.msg.falhou .who time{color:inherit!important}
@@ -849,13 +936,12 @@ body.sol .tv-now{background:#FFD43B;color:#1E1B16;--ink:#1E1B16;--muted:#40371F;
 body.sol .tv-now .solw{width:42vh;height:42vh;margin:0;flex:none} body.sol .tv-next .c{background:var(--surface-2);border-top:0;border-radius:22px}
 body.sol .tv-top .t-logo{width:9vh;height:9vh}
 
-
 @media (max-width:640px){body.sol .tv-now .solw{width:24vh;height:24vh}}
 @media (min-width:980px){body.sol .topbar{border-radius:0 0 30px 30px!important;margin-bottom:20px!important}body.sol #nowcard{margin:0 0 14px!important;border-radius:30px!important;padding:20px!important}}
-@media (prefers-reduced-motion:reduce){.solw .r,.cometa{animation:none!important}[data-est=passou] .solw .r,[data-est=passou] .solw .r.on{stroke:#D4261A}}
+@media (prefers-reduced-motion:reduce){.solw .r,.cometa{animation:none!important}[data-est=passou] .solw .r,[data-est=passou] .solw .r.on{stroke:#D4261A}[data-est=espera] .mal{display:none}[data-est=espera] .solw .r,[data-est=espera] .solw .r.on{stroke:#2563C9}}
 .sol-logo{position:absolute;inset:0;margin:auto;width:46%;height:46%;object-fit:contain}
 /* quem opera precisa ver o botão sem rolar */
-body.sol:has(.operator) #nowcard .solw{width:204px;height:204px;margin:8px auto} body.sol:has(.operator) #nowcard{padding-top:16px} body.sol:has(.operator) .solw .now-timer{font-size:37px} body.sol:has(.operator) .solw .now-timer.longo{font-size:31px} body.sol:has(.operator) .solw .now-timer small{font-size:13px;margin-top:3px} body.sol:has(.operator) .now-acts{margin-top:12px}
+body.sol:has(#b-conta) #nowcard .solw{width:204px;height:204px;margin:8px auto} body.sol:has(#b-conta) #nowcard{padding-top:16px} body.sol:has(#b-conta) .solw .now-timer{font-size:37px} body.sol:has(#b-conta) .solw .now-timer.longo{font-size:31px} body.sol:has(#b-conta) .solw .now-timer small{font-size:13px;margin-top:3px} body.sol:has(#b-conta) .now-acts{margin-top:12px}
 </style>
 </head>
 <body class="sol">
@@ -1689,6 +1775,20 @@ body.sol:has(.operator) #nowcard .solw{width:204px;height:204px;margin:8px auto}
     for(var i = idx+1; i < day.eventos.length; i++){ if(day.eventos[i].sk==="pendente") return day.eventos[i]; }
     return day.eventos.find(function(e){ return e.sk==="pendente"; }) || null;
   }
+  // para as aparições: quem usa este aparelho e quando a equipe dela entra
+  var quemAqui = function(){
+    var k = S.days.length ? escolherDia() : null, day = S.days.find(function(d){ return d.key===k; }); if(!day) return null;
+    var rel = relogioDoDia(day), r = { editor:S.isEditor, equipe:userTeam, agora:null, id:null, min:null, feitas:[] };
+    if(rel===null || !userTeam){ r.equipe = ""; return r; }
+    var ld = lastDone(day), atraso = dayDelay(day);
+    day.eventos.forEach(function(e){
+      if(!temEquipe(e.equipe, userTeam)) return;
+      if(e.sk==="andamento") r.agora = e.id;
+      else if(e.sk==="concluido") r.feitas.push(e.id);
+      else if(r.id===null && !ficouParaTras(day, e, ld)){ r.id = e.id; r.min = e.abs + atraso - rel; }
+    });
+    return r;
+  };
   function lastDone(day){ var l = null; day.eventos.forEach(function(e){ if(e.sk==="concluido") l = e; }); return l; }
 
   function delayInfo(d){
@@ -2000,7 +2100,7 @@ body.sol:has(.operator) #nowcard .solw{width:204px;height:204px;margin:8px auto}
 
   /* ---------- MODO TREINO ---------- */
   var MISSOES = [
-    ["op", "Preencher “Registrando como” com o seu nome", "Assim fica registrado quem mexeu em cada atividade."],
+    ["op", "Conferir o seu nome no ícone da conta", "Assim fica registrado quem mexeu em cada atividade."],
     ["start", "Iniciar uma atividade", "Teste também digitar um horário diferente de “Agora” (ex.: a atividade começou 3 min antes e você esqueceu)."],
     ["complete", "Concluir uma atividade em andamento", "Pelo botão do card “Agora” ou pela linha do tempo."],
     ["direto", "Usar “concluir direto” numa atividade que não foi iniciada", "Situação real: uma atividade foi cancelada ou emendada na anterior."],
@@ -2118,6 +2218,7 @@ body.sol:has(.operator) #nowcard .solw{width:204px;height:204px;margin:8px auto}
   }
 
   function finalizarIdentificacao(){
+    operatorName = userNomeBase; LS.set("ejcOperador", operatorName);   // trocou a pessoa: os registros vão no nome dela
     S.modal = null; pedirNotificacao();
     if(!S.isEditor && souMedico()) S.tab = "chamados"; else if(soVigilia()) S.tab = "vigilia";
     if(souMedico()) setTimeout(function(){ toast("Equipe Médica: este aparelho vai receber os chamados. Deixe o painel aberto.", { ms:7000 }); }, 300);
@@ -2676,6 +2777,7 @@ body.sol:has(.operator) #nowcard .solw{width:204px;height:204px;margin:8px auto}
 
   function render(){
     var app = document.getElementById("app");
+    if(!operatorName && userNomeBase) operatorName = userNomeBase;   // sem nome próprio, registra com o da identificação
     var foco = document.activeElement, fid = foco && PRESERVAR.indexOf(foco.id)!==-1 ? foco.id : null;
     var mAntes = document.querySelector("#ov .modal"), mRolagem = mAntes ? mAntes.scrollTop : 0, mObj = modalAnimado;
     var fval = fid ? foco.value : null, fs = fid ? foco.selectionStart : null, fe = fid ? foco.selectionEnd : null;
@@ -2701,7 +2803,6 @@ body.sol:has(.operator) #nowcard .solw{width:204px;height:204px;margin:8px auto}
     h += avisoUrgenteHTML() + pinBarraHTML() + (S.tab==='agora' || S.tab==='chamados' || S.tab==='vigilia' ? avCartaoHTML() : '') + datasErradasHTML();
     if((S.tab==="gestao" && !souCoord()) || (S.tab==="chamados" && !souMedico())) S.tab = "agora";
     document.body.dataset.tab = S.tab;
-    if(S.isEditor || (S.isVig && S.tab==="vigilia")) h += '<div class="operator"><span>Registrando como</span><input id="op-input" placeholder="seu nome" value="'+esc(operatorName)+'"/></div>';
     h += '<section class="pane pane-agora">' + minhaVezHTML() + nowHTML(day, ctx) + assistenteHTML(day, ctx) + statsHTML(day, ctx) + proximaHTML(day, ctx) + paraTrasHTML(day, ctx)
       + vigAgoraHTML() + vigChoqueAgoraHTML(day) + missoesHTML() + avisoCompactoHTML() + '</section>';
     h += '<section class="pane pane-roteiro">' + toolbarHTML(day) + timelineHTML(day, ctx) + resumoHTML(day) + '</section>';
@@ -2859,7 +2960,7 @@ body.sol:has(.operator) #nowcard .solw{width:204px;height:204px;margin:8px auto}
     return '<div class="topbar">'
       + '<div class="brand"><div class="brand-txt"><div class="sup"><span id="statusline">'+statusLinhaHTML()+'</span>'+(souMedico()?' · <b class="sup-med">de plantão</b>':'')+(day?' · '+esc(day.label):'')+' · '+esc(CONFIG.evento)+'</div><h1>'+titulo+' · <span id="live-clock">'+nowHHMM()+'</span></h1></div></div>'
       + '<div class="top-actions">'+badge
-        + (S.isEditor || S.isVig ? '<button class="ibtn ed" id="b-logout" title="Sair do modo edição" aria-label="Sair do modo edição">'+IC.out+'</button>'
+        + (S.isEditor || S.isVig ? '<button class="ibtn conta" id="b-conta" title="Sua conta" aria-label="Sua conta"><i>'+esc((String(operatorName||"").trim().charAt(0) || "?").toUpperCase())+'</i></button>'
                       : '<button class="ibtn" id="b-login" title="Entrar como editor" aria-label="Entrar como editor">'+IC.lockBig+'</button>')
         + (document.body.classList.contains("dark") ? '<button class="ibtn tema" id="b-tema" title="Modo claro" aria-label="Mudar para o modo claro">'+IC.sun+'</button>'
                                                     : '<button class="ibtn tema" id="b-tema" title="Modo escuro" aria-label="Mudar para o modo escuro">'+IC.moon+'</button>')
@@ -3276,7 +3377,13 @@ body.sol:has(.operator) #nowcard .solw{width:204px;height:204px;margin:8px auto}
         + '<div class="trow"><div><div class="a">Meu WhatsApp</div><div class="b">'+(userTel ? esc(fmtTel(userTel)) : 'não informado')+' · aparece só durante um chamado médico</div></div><button class="btn" id="c-tel">Alterar</button></div>'
         + (soVigilia() ? '' : '<div class="trow"><div><div class="a">Cadastro de equipistas</div><div class="b">Nome e equipe de cada pessoa (coordenação)</div></div><button class="btn" id="c-cad">'+(S.isEditor?'Abrir':'Abrir')+'</button></div>'
         + '<div class="trow"><div><div class="a">Modo treino</div><div class="b">'+(S.treino?'Ativo — simulação em andamento':'Simulação para ensaiar com as equipes')+'</div></div><button class="btn" id="c-treino">Abrir</button></div>')
+        + (S.isEditor || S.isVig ? '<div class="trow"><div><div class="a">Modo edição</div><div class="b">Ligado neste aparelho</div></div><button class="btn perigo" id="c-sair">Sair</button></div>' : '')
         + '<div class="m-acts" style="margin-top:14px"><button class="btn primary" data-close>Pronto</button></div>';
+    } else if(m.type==="conta"){
+      c = '<h3>Sua conta</h3><p class="sub">'+esc(userName || "Sem identificação")+'</p>'
+        + '<label for="op-input">Registrando como</label><input id="op-input" maxlength="40" placeholder="seu nome" value="'+esc(operatorName)+'"/>'
+        + '<p class="med-nota" style="margin-top:-6px">Este nome fica em cada atividade que você iniciar ou concluir.</p>'
+        + '<div class="m-acts"><button class="btn" id="ct-cfg">Configurações</button><button class="btn primary" data-close>Pronto</button></div>';
     } else if(m.type==="treino"){
       if(!S.isEditor){
         c = '<h3>Modo treino</h3><p class="sub">Uma simulação do encontro com o roteiro de verdade, mas numa cópia separada. Serve para ensaiar com as equipes e treinar quem vai operar o painel.</p>'
@@ -3347,7 +3454,7 @@ body.sol:has(.operator) #nowcard .solw{width:204px;height:204px;margin:8px auto}
 
   function ligarTopo(){
     on("b-login","click", function(){ openLogin(); });
-    on("b-logout","click", function(){ confirmar("Sair do modo edição?", "Você continua vendo o painel normalmente.", "Sair", logout); });
+    on("b-conta","click", function(){ S.modal = { type:"conta" }; render(); });
     on("b-cfg","click", function(){ S.modal = { type:"config" }; render(); });
     on("b-tema","click", function(){ LS.set(K_TEMA, document.body.classList.contains("dark") ? "claro" : "escuro"); aplicarTema(); render(); });
     on("b-treino-cfg","click", openTreino);
@@ -3408,7 +3515,6 @@ body.sol:has(.operator) #nowcard .solw{width:204px;height:204px;margin:8px auto}
     on("f-equipe","change", function(){ S.filtro = this.value; LS.set("ejcFiltroEquipe", S.filtro); render(); });
     on("f-done","click", function(){ S.showDone = !S.showDone; LS.set("ejcMostrarFeitas", S.showDone?"1":"0"); render(); });
     on("f-minha","click", function(){ S.filtro = this.dataset.eq; LS.set("ejcFiltroEquipe", S.filtro); render(); });
-    on("op-input","change", function(){ operatorName = this.value.trim(); LS.set("ejcOperador", operatorName); if(operatorName) missao("op"); });
     on("b-lido","click", avisoLido);
     on("b-aviso-edit","click", openAviso);
     on("b-aviso-del","click", clearAviso);
@@ -3454,6 +3560,7 @@ body.sol:has(.operator) #nowcard .solw{width:204px;height:204px;margin:8px auto}
       on("c-cad","click", openCadastro);
       on("c-tel","click", function(){ openTelefone(false); });
       on("c-treino","click", openTreino);
+      on("c-sair","click", function(){ confirmar("Sair do modo edição?", "Você continua vendo o painel normalmente.", "Sair", logout); });
       on("c-med","change", function(){ LS.set(K_SOM_MED, this.checked?"1":"0"); if(this.checked) testarSirene("urgente"); else pararSireneForte(); });
       on("c-sir-u","click", function(){ testarSirene("urgente"); });
       on("c-sir-a","click", function(){ testarSirene("atencao"); });
@@ -3463,6 +3570,10 @@ body.sol:has(.operator) #nowcard .solw{width:204px;height:204px;margin:8px auto}
       ligarMedModal(m);
     } else if(m.type==="locais"){
       ligarLocais(m);
+    } else if(m.type==="conta"){
+      on("op-input","change", function(){ operatorName = this.value.trim(); LS.set("ejcOperador", operatorName); if(operatorName) missao("op"); });
+      on("op-input","keydown", function(e){ if(e.key==="Enter"){ this.blur(); fechar(); } });
+      on("ct-cfg","click", function(){ S.modal = { type:"config" }; render(); });
     } else if(m.type==="treino"){
       on("t-login","click", function(){ openLogin({ kind:"treino" }); });
       on("t-fim","click", encerrarTreino);
@@ -5594,16 +5705,419 @@ body.sol:has(.operator) #nowcard .solw{width:204px;height:204px;margin:8px auto}
      ===================================================================== */
   var CIRC = 2*Math.PI*52;
   var lastMinRender = null;
+  /* =====================================================================
+     APARIÇÕES: visitas no cronômetro, cenas engraçadas, recados para a
+     equipe e a Mensagem do Chefe. Não recebem toque (menos a mensagem) e
+     somem sempre que há emergência médica ou uma janela aberta.
+     ===================================================================== */
+  var APARICOES = (function(){
+  function el(html){ var d = document.createElement("div"); d.innerHTML = html; return d.firstElementChild; }
+  /* visitas: Jesus vem uma vez sim, outra não; no meio se revezam Maria e os santos */
+  var ROSTO = '<path fill="#CF9A6D" d="M53 58h14v18q-7 6-14 0z"/><ellipse cx="60" cy="47" rx="15" ry="19" fill="#E0AC7E"/>', BOCA = '<path class="v-boca" d="M55 57Q60 61 65 57"/>',
+    BARBA = '<path fill="#5B371F" d="M45 50Q46 72 60 74Q74 72 75 50Q71 58 60 57Q49 58 45 50z"/><path class="v-boca clara" d="M55 63Q60 67 65 63"/>';
+  function manto(c){ return '<path fill="'+c+'" d="M60 74Q90 76 98 104L104 160H16L22 104Q30 76 60 74z"/>'; }
+  function cabelo(c){ return '<path fill="'+c+'" d="M44 47Q40 22 60 22Q80 22 76 47Q74 36 66 33Q54 37 47 35Q45 40 44 47z"/>'; }
+  function veu(c){ return '<path fill="'+c+'" d="M30 92Q28 14 60 14Q92 14 90 92z"/><path fill="#fff" d="M41 78Q36 21 60 21Q84 21 79 78Q60 92 41 78z"/>'; }
+  var PESSOAS = {
+    jesus:{ nome:'Jesus', manga:'v-tunica' },
+    maria:{ nome:'Nossa Senhora', manga:'v-azul' },
+    /* lírio na mão */
+    jose:{ nome:'São José', manga:'v-verde', corpo:manto('#4F7A4A')+'<path fill="#8A5A2B" d="M26 88Q38 78 50 77L98 134L103 160H80z"/>'+ROSTO+cabelo('#5B371F')+BARBA+'<path fill="#3F7A45" d="M10 160V84h3V160z"/><circle cx="11" cy="80" r="6" fill="#fff" stroke="#6B5E43"/><circle cx="7" cy="92" r="4.500" fill="#fff" stroke="#6B5E43"/><circle cx="16" cy="94" r="4.500" fill="#fff" stroke="#6B5E43"/>' },
+    /* rosas */
+    teresinha:{ nome:'Santa Teresinha', manga:'v-tunica', corpo:manto('#F3E7CB')+'<path fill="#6B4428" d="M46 78h28l6 82H40z"/>'+veu('#2A211B')+ROSTO+BOCA+'<circle cx="49" cy="150" r="8" fill="#E2607C"/><circle cx="70" cy="150" r="8" fill="#E2607C"/><circle cx="60" cy="143" r="8" fill="#F08BA0"/>' },
+    /* passarinho no ombro */
+    francisco:{ nome:'São Francisco', manga:'v-marrom', corpo:manto('#7B5232')+'<path fill="#5F3D23" d="M36 82Q60 68 84 82Q74 98 60 98Q46 98 36 82z"/>'+ROSTO+'<path fill="#5B371F" d="M43 49Q39 26 60 26Q81 26 77 49Q73 37 60 37Q47 37 43 49z"/><ellipse cx="60" cy="29" rx="10" ry="3.500" fill="#E0AC7E"/>'+BARBA+'<path fill="#fff" d="M58 98h4v62h-4z"/><path fill="#fff" d="M82 82Q88 71 97 77L105 74L100 84Q92 92 82 82z" style="stroke:#6B5E43;stroke-width:1.4"/><circle cx="89" cy="79" r="1.500" fill="#1E1B16"/>' },
+    dulce:{ nome:'Santa Dulce dos Pobres', manga:'v-tunica', corpo:manto('#FFFDF6')+'<path fill="#5C93D6" d="M44 80h32l5 80H39z"/>'+veu('#D9E4F2')+ROSTO+BOCA+'<path fill="#1E1B16" d="M58 96h4v7h7v4h-7v13h-4v-13h-7v-4h7z"/>' },
+    joaopaulo:{ nome:'São João Paulo II', manga:'v-tunica', corpo:manto('#FFFDF6')+'<path fill="#EFE8D6" d="M60 76Q88 78 94 108Q60 120 26 108Q32 78 60 76z"/>'+ROSTO+'<path fill="#D5D1C8" d="M43 50Q40 26 60 26Q80 26 77 50Q75 38 70 34H50Q45 38 43 50z"/><path fill="#fff" d="M46 31Q48 20 60 20Q72 20 74 31Q60 26 46 31z" style="stroke:#A89B74;stroke-width:1.2"/>'+BOCA+'<path fill="#C79200" d="M58 94h4v7h7v4h-7v14h-4v-14h-7v-4h7z"/>' },
+    /* camisa polo e mochila */
+    carlo:{ nome:'São Carlo Acutis', manga:'v-vermelho', corpo:manto('#C93A2E')+ROSTO+cabelo('#33211A')+'<path fill="#33211A" d="M42 38Q38 18 56 19Q74 13 79 36Q70 27 60 30Q49 28 42 38z"/>'+BOCA+'<path fill="#A32A20" d="M46 78L60 94L74 78L68 74L60 82L52 74z"/><path fill="#2C3E63" d="M34 82h9l3 78h-9zM77 82h9l-3 78h-9z"/>' }
+  };
+  /* [quem, frase, de onde vem, atividades em que ela combina] */
+  var FE = [
+    ['jesus','Eu sou o caminho, a verdade e a vida','Jo 14,6'], ['jesus','Estarei convosco todos os dias','Mt 28,20'], ['jesus','Permanecei no meu amor','Jo 15,9'],
+    ['jesus','Eu vos chamo amigos','Jo 15,15',/sala|apresenta|acolhida|boas-vindas/i], ['jesus','Amai-vos uns aos outros como eu vos amei','Jo 13,34',/equipes|afetiv/i], ['jesus','A paz esteja convosco','Jo 20,19'],
+    ['jesus','Vós sois a luz do mundo','Mt 5,14',/encerramento|testemunho/i], ['jesus','Eu sou a luz do mundo','Jo 8,12'], ['jesus','Segue-me','Mt 9,9',/deslocamento|chamado/i],
+    ['jesus','Vinde a mim, todos os que estais cansados','Mt 11,28',/intervalo|deserto/i], ['jesus','Eu sou o pão da vida','Jo 6,35',/café|almoço|lanche|refeição/i], ['jesus','Fazei isto em memória de mim','Lc 22,19',/eucar|missa/i],
+    ['jesus','Onde dois ou três se reúnem em meu nome, ali estou','Mt 18,20',/círculo/i], ['jesus','Não vim chamar os justos, mas os pecadores','Mc 2,17',/perdão|reconcilia|miseric/i], ['jesus','Eu sou o bom pastor','Jo 10,11'],
+    ['jesus','Sem mim, nada podeis fazer','Jo 15,5',/organiza|chegada/i],
+    ['maria','Fazei tudo o que Ele vos disser','Jo 2,5',/maria|mariano|terço/i], ['maria','Minha alma engrandece o Senhor','Lc 1,46',/louvor|bandinha|maria/i], ['maria','Faça-se em mim segundo a tua palavra','Lc 1,38',/maria|mariano/i], ['maria','O Poderoso fez em mim maravilhas','Lc 1,49'],
+    ['jose','Jesus é o centro. Cuidem bem dele!','',/família|pais/i], ['jose','No silêncio também se serve a Jesus','',/deserto|silêncio/i],
+    ['teresinha','Minha vocação é o amor!',''], ['teresinha','Tudo é graça',''],
+    ['francisco','Meu Deus e meu tudo!',''], ['francisco','Paz e bem!',''], ['francisco','Comecemos, irmãos, a servir ao Senhor','',/abertura|chegada/i],
+    ['dulce','Amar e servir','',/cozinha|refeição|organiza/i], ['dulce','O amor supera todos os obstáculos',''],
+    ['joaopaulo','Não tenhais medo! Abri as portas a Cristo!','',/abertura|entrada/i], ['joaopaulo','É Jesus que buscais quando sonhais com a felicidade',''], ['joaopaulo','Vós sois as sentinelas da manhã','',/oração da manhã/i],
+    ['carlo','A Eucaristia é a minha autoestrada para o céu','',/eucar|missa|santíssimo|capela/i], ['carlo','Estar sempre unido a Jesus: esse é o meu plano de vida',''], ['carlo','Todos nascem originais, mas muitos morrem como fotocópias','']
+  ];
+  var TEMPO = {
+    andando:[['jesus','Está indo bem!'],['maria','Tudo caminhando!'],['jose','Ainda tem tempo!'],['francisco','Sigam com alegria!']],
+    acabando:[['jesus','Falta pouco!'],['maria','Vamos concluindo?'],['carlo','Já dá para ir fechando!'],['jose','Hora de ir arrumando']],
+    fim:[['jesus','É a reta final!'],['maria','Preparem a próxima!'],['francisco','Quase lá, irmãos!'],['dulce','Últimos minutinhos!']],
+    passou:[['jesus','Já terminou?'],['maria','Passou da hora!'],['jose','Será que faltou marcar?'],['teresinha','Vamos para a próxima?']],
+    espera:[['jesus','Que horas começa?'],['maria','Já vai começar?'],['carlo','Todo mundo pronto?'],['joaopaulo','A juventude já chegou?'],['francisco','Esperando com alegria!']]
+  };
+  /* segundos até a próxima visita: quanto mais tempo no mesmo momento, mais raras elas ficam */
+  var PAUSA = { andando:[180,300,480,600], acabando:[150,240], fim:[120,180], passou:[60,120,180,300], espera:[60,90,150,240] }, DURA = 8000, FOLGA = 90000;   // FOLGA: descanso mínimo entre duas aparições, mesmo quando o momento muda
+  var V = { est:null, n:0, prox:0, ult:-1e9, ini:-1e9, id:0, html:null }, M = { u:[], fila:[], vez:0 };
+  try{ M = Object.assign(M, JSON.parse(localStorage.getItem("solVisitas")) || {}); }catch(e){}   // lembra o que já foi dito, mesmo fechando o app
+  if(M.v !== 2){ M.v = 2; M.g = 0; }   // as cenas da Bíblia entram primeiro na fila
+  function sorteia(l){ return l[Math.floor(Math.random()*l.length)]; }
+  function nova(f){ return M.u.indexOf(f[1]) < 0; }
+  function tirar(pool){   // só repete uma frase depois de passar por todas do grupo
+    var l = pool.filter(nova);
+    if(!l.length){ M.u = M.u.filter(function(x){ return !pool.some(function(f){ return f[1]===x; }); }); l = pool; }
+    var f = sorteia(l); M.u.push(f[1]); return f;
+  }
+  function fraseDeFe(){
+    var tt = document.querySelector("#nowcard .now-title,.tv-title"), nome = tt ? tt.textContent : "";
+    var tema = FE.filter(function(f){ return f[3] && f[3].test(nome) && nova(f); });
+    if(tema.length) return tirar(tema);
+    var quem = "jesus";
+    if(M.vez++ % 2){
+      if(!M.fila.length) M.fila = Object.keys(PESSOAS).slice(1).map(function(k){ return [Math.random(), k]; }).sort(function(a,b){ return a[0]-b[0]; }).map(function(x){ return x[1]; });
+      quem = M.fila.shift();
+    }
+    return tirar(FE.filter(function(f){ return f[0]===quem; }));
+  }
+  function chamar(e, t, fe){
+    var parado = e==="espera" || e==="passou", sin = (quemUsa() || {}).editor && !document.body.classList.contains("telao");   // o sineteiro só vê o que fala do tempo e as engraçadas
+    V.ult = t;
+    if(!fe && (parado ? V.n % 2 === 1 : e==="andando" && V.n % 3 === 2)){ var pg = PAUSA[e]; V.prox = t + pg[Math.min(V.n, pg.length-1)]*1000; var par = parado && Math.floor(V.n/2) % 2 === 0; V.n++; graca(e, par ? equipeDaVez() : null); return; }
+    var tempo = TEMPO[e] && (sin || (!fe && e!=="andando" && V.n % (parado ? 3 : 2) === 0)), f = tempo ? tirar(TEMPO[e]) : fraseDeFe();
+    var g = tempo ? { andando:"joinha", acabando:"relogio", espera:"relogio", fim:"aceno", passou:"abre" }[e] : sorteia(f[0]==="jesus" || f[0]==="carlo" ? ["joinha","aceno","abre"] : ["reza","reza","aceno","abre"]);
+    var p = PAUSA[e] || PAUSA.andando; V.prox = t + p[Math.min(V.n, p.length-1)]*1000; V.n++;
+    V.ini = t; V.id++; V.html = function(d){ return visita(f, g, d); };
+    try{ localStorage.setItem("solVisitas", JSON.stringify(M)); }catch(x){}
+  }
+  function quemUsa(){ try{ return quemAqui(); }catch(e){ return null; } }
+  /* recado para a equipe da pessoa: antes de entrar, ao começar e ao terminar. Nunca dois em menos de 3 minutos, e não aparece para o sineteiro */
+  var RECADO = {
+    cedo:["Vocês entram daqui a {n} minutos. Vamos nos preparar?","Faltam {n} minutos para a vez de vocês!","Daqui a {n} minutos é com vocês. Já estou pronto!"],
+    ja:["Já é quase a vez de vocês. Vou junto!","Respirem fundo: vocês já vão entrar!"],
+    vai:["É com vocês! Façam com amor.","Chegou a vez de vocês. Estou do lado!"],
+    fim:["Que bonito o que vocês fizeram! Obrigado.","Obrigado por servir! Podem respirar."]
+  };
+  var AV = { feitos:{}, t:-1e9, agora:undefined, pend:null, n:0 };
+  function recado(k, n){ return RECADO[k][AV.n++ % RECADO[k].length].replace("{n}", n); }
+  function avisoEquipe(e, t){
+    var q = quemUsa(); if(!q || !q.equipe || q.editor || document.body.classList.contains("telao")) return false;
+    if(AV.agora !== undefined && q.agora !== AV.agora){
+      if(q.agora) AV.pend = { k:"vai", t:t }; else if(q.feitas.indexOf(AV.agora) >= 0) AV.pend = { k:"fim", t:t };
+    }
+    AV.agora = q.agora;
+    if(AV.pend && t - AV.pend.t > 60000) AV.pend = null;
+    var k = AV.pend ? AV.pend.k : q.min > 0 && q.min <= 2 ? "ja" : q.min > 2 && q.min <= 15 ? "cedo" : null, id = k+"_"+q.id;
+    if(!k || (!AV.pend && AV.feitos[id]) || t < 4000 || t - AV.t < 180000 || t - V.ult < 10000) return false;
+    if(document.querySelector(".overlay,.inst,.carta,#chat-root .drawer,.med-alerta,.med-banner,.guia")) return false;
+    if(AV.pend) AV.pend = null; else AV.feitos[id] = true;
+    AV.t = V.ult = t; V.prox = Math.max(V.prox, t + FOLGA);
+    graca(e, cenaDa(q.equipe), recado(k, q.min)); return true;
+  }
+  /* cenas engraçadas: atravessam a parte de baixo da tela; com a atividade andando, aparecem bem de vez em quando */
+  var GRACA = [
+    { tipo:"ovelha", ref:"Lc 15,4", arte:ovelha, espera:["Volta aqui, ovelhinha! Já vai começar!","Faltou uma! Deixei as 99 e vim buscar."], passou:["Já vou! Só falta trazer essa aqui!","Atrasou, mas não desisto de nenhuma!"], andando:["Não adianta correr, eu vou te achar!","Ô ovelhinha ligeira! Vem cá, vem!"] },
+    { tipo:"fica", ref:"Mt 7,24", arte:rocha, espera:["Enquanto espero, vou firmando a casa!","Na rocha, viu? Na areia não dá certo!"], passou:["Obra boa demora, mas não cai!","Só mais um prego e a gente vai!"], andando:["Aqui pode chover, que não cai!","Construam na rocha, viu? Confiem!"] },
+    { tipo:"fica", ref:"Lc 19,5", arte:zaqueu, espera:["Desce daí, Zaqueu! Já vai começar!","Zaqueu, dá para ver a equipe daí?"], passou:["Desce depressa, Zaqueu, que passou da hora!","Zaqueu, já terminou por aí?"], andando:["Zaqueu, hoje eu fico na sua casa!","Eu já vi você aí em cima, viu?"] },
+    { tipo:"fica", ref:"Jo 6,9", arte:paes, espera:["Cinco pães e dois peixes. Dá para todos!","Podem chegar, que tem para todo mundo!"], passou:["Já terminou? Ainda sobrou cesto!","Quem me ajuda a guardar o que sobrou?"], andando:["Traga o pouco que tem. Eu multiplico!","Era só um lanchinho, e olha no que deu!"] },
+    { tipo:"barco", ref:"Mc 4,38", arte:barco, espera:["Calma, gente. Me acordem quando começar!","Só um cochilo. Eu estou no barco!"], passou:["Calma! Atraso também é onda que passa.","Por que o medo? Estou aqui com vocês!"], andando:["Com vocês no barco, durmo tranquilo!","Pode ventar, que eu estou aqui!"] },
+    { tipo:"fica", ref:"Mc 4,3", arte:semeador, espera:["Vou semeando enquanto a equipe não vem!","Ei, passarinho, essa semente não!"], passou:["Calma, que a semente tem o seu tempo!","Passarinho, deixa um pouco para a terra!"], andando:["Hoje a terra está boa demais!","Vocês semeiam, e eu faço crescer!"] },
+    { tipo:"skate", arte:skate, espera:["Vou de skate chamar a equipe!","Olha a manobra! Cadê a equipe?"], passou:["De skate eu chego antes da próxima!","O tempo passou voando, igual a mim!"], andando:["Olha a manobra!","Vou só dar uma voltinha e já volto!"] },
+    { tipo:"surfe", arte:surfe, espera:["Eu andava sobre as águas. Hoje vim de prancha!","Peguei uma onda para chegar na hora!"], passou:["A onda passou, e o horário também!","Bora, que a próxima onda já vem!"], andando:["Que onda boa é este encontro!","Sobre as águas eu já andei. Agora é de prancha!"] },
+    { tipo:"kombi", arte:kombi, espera:["Entra, que eu levo vocês até lá!","Ainda cabe a equipe inteira aqui!"], passou:["Quem vai para a próxima, sobe aí!","Última chamada! A Kombi vai sair!"], andando:["Aqui sempre cabe mais um!","Passeio com a família. Quem vem?"] },
+    { tipo:"espia", arte:rede, espera:["Vou esperar na rede. Me chamem, viu?","A rede está boa, mas eu quero é começar!"], passou:["Dá até tempo de um cochilo!","Já balancei bastante. Vamos?"], andando:["Que paz ver vocês servindo!","Descansem um pouquinho também, viu?"] },
+    { tipo:"bici", andando:["Só passando para ver vocês!","Que dia bonito para pedalar!"], espera:["Vou buscar a próxima equipe!","Segura aí, vou chamar a equipe!"], passou:["Vou avisar a próxima equipe!","Vou ver o que aconteceu!"] },
+    { tipo:"corre", andando:["Vem, mãe, ver que coisa linda!","Bora, mãe, que está animado!"], espera:["Corre, mãe, que já vai começar!","Bora, mãe, estão esperando!"], passou:["Corre, mãe, que passou da hora!","Bora, mãe, que atrasou!"] },
+    { tipo:"espia", andando:["Psiu! Estou amando este encontro!","Posso ficar aqui olhando?"], espera:["Oxente, por que está demorando?","Psiu! Cadê a equipe?"], passou:["Oxente, ainda não terminou?","Psiu! Já olharam a hora?"] }
+  ];
+  function cabeca(maria){
+    return '<circle cx="60" cy="44" r="37" fill="#FFF6D6" stroke="#B98A00" stroke-width="3"/>' + (maria
+      ? '<path fill="#2F62B5" d="M30 92Q28 14 60 14Q92 14 90 92z"/><path fill="#fff" d="M40 74Q36 21 60 21Q84 21 80 74Q60 90 40 74z"/>'+ROSTO+cabelo("#5B371F")+BOCA
+      : '<path fill="#5B371F" d="M38 44Q36 16 60 16Q84 16 82 44L86 76Q72 84 60 82Q48 84 34 76z"/>'+ROSTO+cabelo("#5B371F")+BARBA)
+      + '<g class="v-olhos"><circle cx="56" cy="46" r="2" fill="#2A1A10"/><circle cx="68" cy="46" r="2" fill="#2A1A10"/></g><path class="v-sobr" d="M51 40Q55 36 58 39M64 39Q67 36 71 40"/>';
+  }
+  function membro(c, d){ return '<path class="v-borda" d="'+d+'"/><path class="v-manga '+c+'" d="'+d+'"/>'; }
+  /* Jesus em pé, de braços abertos para se equilibrar */
+  function emPe(dir){
+    return '<path class="v-mao" d="M50 144V178M70 144V178"/><path class="g-pe" d="M47 183h13M67 183h13"/>'+membro("v-tunica","M43 84L22 98L8 90")+'<path class="v-mao" d="M4 87l-4 -4"/>'
+      + '<path fill="#FFF8E8" stroke="#6B5E43" stroke-width="1.5" d="M60 62Q82 64 84 80L90 150Q60 160 30 150L36 80Q38 64 60 62z"/><path fill="#B93A2B" d="M40 68L52 64L86 118L89 142z"/>'
+      + '<g transform="translate(12 -1) scale(.8)">'+cabeca()+'</g>'+(dir || membro("v-tunica","M77 84L98 95L112 85")+'<path class="v-mao" d="M116 82l4 -4"/>');
+  }
+  /* cenas tiradas da Bíblia */
+  function sujeito(x, y, cor, susto){
+    return '<g transform="translate('+x+' '+y+')"><path fill="'+cor+'" stroke="#1E1B16" stroke-width="1.5" d="M-19 6Q-22 -23 0 -23Q22 -23 19 6L22 20H-22z"/><ellipse cx="0" cy="0" rx="13" ry="16" fill="#CF9A6D"/><path fill="#33211A" d="M-13 3Q-12 20 0 21Q12 20 13 3Q8 8 0 8Q-8 8 -13 3z"/><g fill="#fff"><circle cx="-5" cy="-3" r="3.800"/><circle cx="5" cy="-3" r="3.800"/></g><g fill="#1E1B16"><circle cx="-5.500" cy="-2.500" r="1.700"/><circle cx="4.500" cy="-2.500" r="1.700"/></g>'
+      + (susto ? '<ellipse cx="0" cy="13" rx="3.500" ry="4.500" fill="#C9604A"/>' : '<path class="v-boca clara" d="M-4 12Q0 16 4 12"/>')+'</g>';
+  }
+  function ovelha(){
+    function pata(x, b){ return '<g class="g-perna'+b+'" style="transform-origin:'+x+'px 74px"><path class="g-pe" d="M'+x+' 74V98"/></g>'; }
+    return corredor(false)+'<svg viewBox="0 0 130 104" width="108" style="align-self:flex-end"><g class="g-pula" style="transform-origin:56px 98px">'+pata(34,"")+pata(44," b")+pata(72,"")+pata(82," b")
+      + '<path fill="#fff" stroke="#6B5E43" stroke-width="2" d="M24 74Q8 72 14 58Q6 44 22 40Q26 26 42 32Q54 22 66 32Q82 26 88 40Q102 48 94 60Q96 76 80 76Q68 84 56 77Q38 84 24 74z"/>'
+      + '<path fill="#4A3A2C" d="M84 34Q74 34 72 42Q80 46 88 40z"/><ellipse cx="98" cy="43" rx="15" ry="13" fill="#4A3A2C"/><path fill="#fff" stroke="#6B5E43" stroke-width="1.5" d="M84 34Q82 22 94 24Q104 18 108 30Q98 36 84 34z"/><circle cx="100" cy="40" r="4" fill="#fff"/><circle cx="98.500" cy="40" r="2" fill="#1E1B16"/><path d="M102 50Q107 51 110 47" fill="none" stroke="#F3CDAA" stroke-width="2" stroke-linecap="round"/></g>'
+      + '<rect x="72" y="1" width="52" height="18" rx="9" fill="#fff" stroke="#6B5E43" stroke-width="1.5"/><text x="98" y="10.500" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#1E1B16">Mééé!</text></svg>';
+  }
+  function rocha(){
+    var martelo = '<g class="e-toca"><path d="M115 86L125 52" stroke="#8A5A2B" stroke-width="5" stroke-linecap="round"/><rect x="111" y="44" width="29" height="13" rx="3" fill="#5C6470" stroke="#1E1B16" stroke-width="1.5"/>'+membro("v-tunica","M77 84L98 95L111 85")+mao("M115 82l3 -5")+'</g>';
+    return '<svg viewBox="-24 8 270 202" width="236"><path fill="#F0D48A" d="M-24 210V188Q4 166 46 188V210z"/><g transform="rotate(-20 6 178)" stroke="#6B5E43" stroke-width="1.5"><path fill="#F6E7C1" d="M-8 156H20V182H-8z"/><path fill="#C97B4A" d="M-14 158L6 140L26 158z"/><path d="M2 158l5 8-5 7 4 9" fill="none"/></g>'
+      + '<path fill="#8C8F96" stroke="#5C6470" stroke-width="2" stroke-linejoin="round" d="M28 210L40 178L74 172H232L246 190V210z"/><path d="M80 184l18 10M150 182l-10 16M200 186l16 8" stroke="#5C6470" stroke-width="2" stroke-linecap="round"/>'
+      + '<g stroke="#1E1B16" stroke-width="2" stroke-linejoin="round"><path fill="#FFF8E8" d="M146 98H228V173H146z"/><path fill="#C93A2E" d="M136 100L187 58L238 100z"/><path fill="#8A5A2B" d="M156 173V132H180V173z"/><path fill="#CFE6F5" d="M192 118H216V140H192z"/></g><path d="M187 58V34M179 42h16" stroke="#1E1B16" stroke-width="4" stroke-linecap="round"/>'
+      + '<g transform="translate(26 10) scale(.88)">'+emPe(martelo)+'</g></svg>';
+  }
+  function zaqueu(){
+    return '<svg viewBox="0 0 234 208" width="205"><path fill="#7B5232" d="M160 206Q170 160 162 96H188Q182 160 196 206z"/><path d="M174 124L206 92M172 112L146 90" stroke="#7B5232" stroke-width="9" stroke-linecap="round"/>'
+      + '<g fill="#3F7A45"><circle cx="146" cy="66" r="24"/><circle cx="206" cy="66" r="25"/><circle cx="158" cy="36" r="25"/><circle cx="194" cy="34" r="26"/><circle cx="176" cy="72" r="28"/></g>'
+      + '<g class="e-balanca" style="transform-origin:176px 96px">'+sujeito(176, 58, "#8A4FA3")+'</g><g fill="#4F9456"><circle cx="152" cy="92" r="13"/><circle cx="176" cy="96" r="14"/><circle cx="201" cy="92" r="13"/></g><path d="M158 84v6M194 84v6" stroke="#CF9A6D" stroke-width="8" stroke-linecap="round"/>'
+      + '<g transform="translate(2 16)">'+emPe('<g class="e-toca">'+membro("v-tunica","M77 84L98 82L107 66")+mao("M110 60l3 -7")+'</g>')+'</g></svg>';
+  }
+  function paes(){
+    function cesto(x, y){ return '<g transform="translate('+x+' '+y+')"><g fill="#E0A050" stroke="#8A5A2B" stroke-width="1.5"><ellipse cx="13" cy="-1" rx="10" ry="7"/><ellipse cx="33" cy="-1" rx="10" ry="7"/><ellipse cx="23" cy="-5" rx="10" ry="7"/></g><path fill="#B97A3A" stroke="#6B4428" stroke-width="2" stroke-linejoin="round" d="M0 0H46L40 23H6z"/><path d="M3 8H43M5 16H41" stroke="#6B4428" stroke-width="1.5"/></g>'; }
+    function peixe(x, y, g){ return '<g transform="translate('+x+' '+y+') rotate('+g+')"><path fill="#6FA8D6" stroke="#2F62B5" stroke-width="1.5" stroke-linejoin="round" d="M-15 0Q-2 -12 12 0L21 -7V7L12 0Q-2 12 -15 0z"/><circle cx="-8" cy="-2" r="1.600" fill="#1E1B16"/></g>'; }
+    return '<svg viewBox="-58 2 234 204" width="208">'+emPe()+'<g class="e-toca">'+peixe(-40, 146, 68)+peixe(-18, 142, 112)+'</g>'+cesto(-54, 178)+'<g class="e-balanca" style="transform-origin:147px 201px">'+cesto(124, 178)+cesto(125, 143)+cesto(123, 108)+'</g></svg>';
+  }
+  function barco(){
+    var dorme = cabeca().replace(/<g class="v-olhos">.*?<\/g>/, '<path class="v-sobr" d="M52 46Q55 49 58 46M64 46Q67 49 70 46"/>');
+    function z(x, y, t, b){ return '<text class="e-nota'+b+'" x="'+x+'" y="'+y+'" font-size="'+t+'" font-weight="700" fill="#1E1B16" stroke="#fff" stroke-width="4" paint-order="stroke">Z</text>'; }
+    return '<svg viewBox="0 0 240 180" width="226"><path fill="#FFD43B" stroke="#1E1B16" stroke-width="1.5" d="M140 34L128 54H138L132 72L152 48H142L148 34z"/><path fill="#7D8794" d="M112 38Q96 36 102 22Q108 12 120 16Q130 0 146 10Q164 4 168 20Q180 26 170 38z"/>'
+      + '<g class="e-balanca" style="transform-origin:120px 150px">'+sujeito(190, 72, "#4F7A4A", true)+'<path d="M170 104V86M210 104V84" stroke="#CF9A6D" stroke-width="9" stroke-linecap="round"/>'
+      + '<ellipse cx="58" cy="96" rx="32" ry="15" fill="#fff" stroke="#A89B74" stroke-width="1.5"/><path fill="#FFF8E8" stroke="#6B5E43" stroke-width="1.5" d="M78 92Q118 74 166 100V126H78z"/><path fill="#B93A2B" d="M96 86Q110 82 122 84L142 126H116z"/><g transform="translate(26 38) rotate(-14 42 32) scale(.72)">'+dorme+'</g>'
+      + '<path fill="#8A5A2B" stroke="#1E1B16" stroke-width="2.5" stroke-linejoin="round" d="M14 100Q120 118 228 96Q214 156 176 160H70Q30 158 14 100z"/><path d="M24 122Q120 138 218 118M38 140Q120 152 204 138" fill="none" stroke="#5B371F" stroke-width="2"/></g>'
+      + z(96, 50, 15, "")+z(80, 34, 20, " b")+'<path fill="#3E8FD0" d="M0 180V160Q14 142 34 156T82 156T130 156T178 156Q212 138 240 158V180z"/><path d="M14 160Q24 150 34 156T82 156T130 156T178 156" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>';
+  }
+  function semeador(){
+    function broto(x){ return '<path d="M'+x+' 192V180" stroke="#3F7A45" stroke-width="3"/><path fill="#4F9456" d="M'+x+' 183q-9 0-10-8q9 0 10 8q1-8 10-8q-1 8-10 8z"/>'; }
+    return '<svg viewBox="-40 2 230 206" width="205"><path fill="#8A5A2B" d="M-40 208V194Q-20 186 0 190T60 188T120 190T190 192V208z"/>'+broto(-22)+broto(4)+broto(172)+emPe('<g class="e-toca">'+membro("v-tunica","M77 84L98 95L114 88")+mao("M118 87l5 -1")+'</g>')
+      + '<path d="M74 68L38 122" stroke="#6B4428" stroke-width="4"/><path fill="#D9B77A" stroke="#6B4428" stroke-width="2" d="M22 118H52Q58 142 37 144Q16 142 22 118z"/>'
+      + '<g class="g-semente" fill="#C79200" stroke="#6B4428"><circle cx="122" cy="104" r="3"/><circle cx="134" cy="98" r="3"/></g><g class="g-semente b" fill="#C79200" stroke="#6B4428"><circle cx="128" cy="108" r="3"/><circle cx="140" cy="104" r="3"/></g>'
+      + '<path d="M144 182v9M150 182v9" stroke="#EE7A00" stroke-width="2.5"/><g class="v-toque" style="transform-origin:148px 184px"><path fill="#5C93D6" stroke="#2F62B5" stroke-width="1.5" stroke-linejoin="round" d="M132 170Q132 158 144 160Q154 162 158 170L172 164L164 178Q152 188 140 182Q132 178 132 170z"/><path fill="#EE7A00" d="M133 167L122 173L133 174z"/><circle cx="139" cy="167" r="2" fill="#1E1B16"/></g></svg>';
+  }
+  function skate(){
+    return '<svg viewBox="-16 -22 152 230" width="128"><g class="g-salto"><path class="g-capa" style="transform-origin:50px 68px" fill="#B93A2B" d="M50 64Q14 72 -6 106Q14 102 24 120Q42 106 54 98z"/>'+emPe()
+      + '<path d="M12 184Q18 191 30 191H92Q104 191 110 184" fill="none" stroke="#2563C9" stroke-width="7" stroke-linecap="round"/><g fill="#FFD43B" stroke="#1E1B16" stroke-width="3"><circle cx="36" cy="200" r="6"/><circle cx="86" cy="200" r="6"/></g></g></svg>';
+  }
+  function surfe(){
+    return '<svg viewBox="-50 -8 230 230" width="196"><path fill="#8CC6EC" stroke="#2F62B5" stroke-width="2" d="M-50 222Q-52 118 -8 104Q-24 124 -10 144Q4 176 60 222z"/><path d="M-34 200Q-36 150 -20 126" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'
+      + '<g class="e-balanca">'+emPe()+'<path fill="#FFD43B" stroke="#1E1B16" stroke-width="2.5" d="M-6 190Q60 184 128 180Q112 202 60 202Q10 202 -6 190z"/><path d="M12 193Q60 194 112 187" fill="none" stroke="#C93A2E" stroke-width="3"/></g>'
+      + '<path fill="#3E8FD0" d="M-50 222Q-36 194 -12 202T36 202T84 202T132 202Q162 200 180 222z"/><path d="M-30 206Q-20 198 -12 202T36 202T84 202T132 202" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>';
+  }
+  function kombi(){
+    function janela(x, w){ return '<rect x="'+x+'" y="32" width="'+w+'" height="50" rx="7" fill="#CFE6F5" stroke="#1E1B16" stroke-width="2.5"/>'; }
+    function rosto(x, r){ return '<g transform="translate('+(x-30)+' 35) scale(.5)">'+r+'</g>'; }
+    function roda(x){ return '<g class="g-roda" style="transform-origin:'+x+'px 126px"><circle cx="'+x+'" cy="126" r="16" fill="#fff" stroke="#1E1B16" stroke-width="8"/><path class="g-raio" d="M'+(x-11)+' 126h22M'+x+' 115v22"/></g>'; }
+    var jose = '<circle cx="60" cy="44" r="37" fill="#FFF6D6" stroke="#B98A00" stroke-width="3"/>'+PESSOAS.jose.corpo.split('<path fill="#3F7A45"')[0]+'<circle cx="56" cy="46" r="2" fill="#2A1A10"/><circle cx="68" cy="46" r="2" fill="#2A1A10"/>';
+    return '<svg viewBox="0 0 240 148" width="224"><g class="g-treme"><path fill="#FFF8E8" stroke="#1E1B16" stroke-width="3" d="M12 120V50Q12 20 42 20H192Q216 20 222 56L228 90V120z"/>'
+      + janela(26, 50)+janela(88, 50)+janela(150, 56)+rosto(51, jose)+rosto(113, cabeca(true))+rosto(178, cabeca())
+      + '<path fill="#C93A2E" stroke="#1E1B16" stroke-width="3" stroke-linejoin="round" d="M12 80H226L228 92V124H12z"/><circle cx="219" cy="98" r="6" fill="#FFD43B" stroke="#1E1B16" stroke-width="2"/><text x="118" y="103" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="700" fill="#fff">EJC Penha</text></g>'
+      + roda(54)+roda(184)+'</svg>';
+  }
+  function rede(){
+    return '<svg viewBox="0 0 220 170" width="220"><path d="M10 24V170M210 24V170" stroke="#7B5232" stroke-width="9" stroke-linecap="round"/><g class="g-rede"><path d="M12 38L38 66M208 38L182 66" stroke="#A89B74" stroke-width="3"/>'
+      + '<path fill="#FFF8E8" stroke="#6B5E43" stroke-width="1.5" d="M78 88Q118 74 164 92L160 120H78z"/><path class="v-mao" d="M156 100L170 76M146 102L158 74"/><path class="g-pe" d="M172 73l-4 -9M160 71l-4 -9"/>'
+      + '<g transform="translate(34 28) rotate(-10 42 32) scale(.72)">'+cabeca()+'</g>'+membro("v-tunica","M102 96L118 82L122 64")+'<path class="v-mao" d="M123 58l2 -7"/>'
+      + '<path fill="#FFD43B" stroke="#1E1B16" stroke-width="2" stroke-linejoin="round" d="M36 62Q60 112 110 114Q160 112 184 62Q182 148 110 152Q38 148 36 62z"/><path d="M42 92Q62 128 110 130Q158 128 178 92" fill="none" stroke="#C93A2E" stroke-width="5"/></g></svg>';
+  }
+  function bicicleta(){
+    var anda = !matchMedia("(prefers-reduced-motion:reduce)").matches;
+    function mexe(c, l){ return '<path class="'+c+'" d="'+l[0]+'">'+(anda ? '<animate attributeName="d" dur=".9s" repeatCount="indefinite" values="'+l.join(";")+'"/>' : '')+'</path>'; }
+    function perna(ini){   // o joelho acompanha o pedal
+      var p = [], s = [], m = [];
+      for(var k=0;k<=12;k++){
+        var a = ini + k*Math.PI/6, x = 102+14*Math.cos(a), y = 165+14*Math.sin(a), dx = x-92, dy = y-114, d = Math.sqrt(dx*dx+dy*dy), h = Math.sqrt(1225-d*d/4);
+        var X = x.toFixed(1), Y = y.toFixed(1);
+        p.push("M92 114L"+(92+dx/2+h*dy/d).toFixed(1)+" "+(114+dy/2-h*dx/d).toFixed(1)+"L"+X+" "+Y); s.push("M"+X+" "+Y+"h9"); m.push("M102 165L"+X+" "+Y);
+      }
+      return mexe("g-ferro", m)+mexe("v-borda", p)+mexe("v-manga v-tunica", p)+mexe("g-pe", s);
+    }
+    function roda(x){ return '<g class="g-roda" style="transform-origin:'+x+'px 165px"><circle cx="'+x+'" cy="165" r="28" fill="#fff" stroke="#1E1B16" stroke-width="5"/><path class="g-raio" d="M'+(x-26)+' 165h52M'+x+' 139v52M'+(x-18)+' 147l36 36M'+(x+18)+' 147l-36 36"/></g>'; }
+    return '<svg viewBox="0 0 220 200" width="200">'+roda(50)+roda(166)+perna(Math.PI)
+      + '<path class="g-quadro" d="M50 165L86 124L146 124L102 165zM86 118L102 165M166 165L145 102L158 98"/><path class="g-pe" d="M76 117h22"/>'
+      + '<path class="g-capa" fill="#B93A2B" d="M104 62Q62 66 28 98Q48 97 56 112Q78 100 104 98z"/>'
+      + '<path fill="#FFF8E8" stroke="#6B5E43" stroke-width="1.5" d="M96 64Q114 50 132 66L122 116Q100 128 76 114z"/>'
+      + perna(0)+'<g transform="translate(68 -2) scale(.8)">'+cabeca()+'</g>'+membro("v-tunica","M118 76L130 98L148 99")+'<path class="v-mao" d="M151 99h5"/></svg>';
+  }
+  function corredor(maria){
+    var c = maria ? "v-azul" : "v-tunica";
+    function perna(k){ return '<g class="g-perna'+k+'"><path class="v-mao" d="M60 126V184"/><path class="g-pe" d="M58 189h13"/></g>'; }
+    return '<svg viewBox="-6 0 132 200" width="118"><g class="g-pula"><g class="g-braco b">'+membro(c,"M46 84L32 106L46 116")+'<path class="v-mao" d="M49 117l5 1"/></g>'+perna("")+perna(" b")
+      + '<path fill="'+(maria ? '#F7D9DE' : '#FFF8E8')+'" stroke="#6B5E43" stroke-width="1.5" d="M60 62Q82 64 84 80L92 148Q60 160 24 148L36 80Q38 64 60 62z"/>'
+      + (maria ? '<path fill="#2F62B5" d="M58 62Q36 64 34 80L8 146Q28 142 44 152L56 84z"/>' : '<path fill="#B93A2B" d="M40 68L52 64L86 118L90 142z"/>')
+      + '<g transform="translate(12 -1) scale(.8)">'+cabeca(maria)+'</g><g class="g-braco">'+membro(c,"M74 84L82 108L98 100")+'<path class="v-mao" d="M101 98l5 -4"/></g></g></svg>';
+  }
+  /* Jesus com o jeito de cada equipe: a cena segue a equipe da atividade que está na vez */
+  function bracoE(d){ return membro("v-tunica", d); }
+  function mao(d){ return '<path class="v-mao" d="'+d+'"/>'; }
+  function ergue(coisa){ return bracoE("M25 106L20 146")+'<g class="v-aceno">'+bracoE("M92 106L107 100L106 78")+mao("M106 69V60")+coisa+'</g>'; }
+  function placa(t){
+    t = t.length > 20 ? t.slice(0,19)+"…" : t;
+    return bracoE("M25 106L12 124")+bracoE("M96 106L108 124")+'<g class="e-balanca"><rect x="4" y="112" width="112" height="36" rx="6" fill="#FFD43B" stroke="#1E1B16" stroke-width="2.5"/><text x="60" y="130" text-anchor="middle" dominant-baseline="central" font-size="'+Math.min(16, 165/t.length).toFixed(1)+'" font-weight="700" fill="#1E1B16">'+t.replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</text>'+mao("M10 112v5M110 112v5")+'</g>';
+  }
+  var EQUIPES = [
+    { nome:"Bandinha", re:/bandinha/i, espera:["Bandinha, já afinei o violão! Vamos?","Cadê a Bandinha? Eu puxo a primeira!"], passou:["Só mais uma música, viu?","Essa é a saideira, Bandinha?"],
+      arte:function(){ return '<path d="M84 124L124 106" stroke="#6B4428" stroke-width="7" stroke-linecap="round"/><g stroke="#5B371F" stroke-width="2"><ellipse cx="74" cy="129" rx="16" ry="14" fill="#D9983F"/><ellipse cx="50" cy="139" rx="22" ry="18" fill="#D9983F"/></g><ellipse cx="64" cy="132" rx="14" ry="11" fill="#D9983F"/><circle cx="68" cy="131" r="6" fill="#33211A"/><path d="M46 141L122 107" stroke="#FFF8E8" stroke-width="1.5"/>'
+        + bracoE("M97 104L114 128")+mao("M112 121L107 114")+'<g class="e-toca">'+bracoE("M25 106L17 132L34 134")+mao("M42 134L56 133")+'</g>'
+        + '<g class="e-nota" fill="#1E1B16"><circle cx="108" cy="64" r="4.5"/><path d="M110.500 64V44h2.500q1 7 7 9v4q-5-1-7-4v11z"/></g><g class="e-nota b" fill="#1E1B16"><circle cx="6" cy="74" r="4"/><path d="M8 74V56h2.500q1 6 6 8v3q-4-1-6-3v10z"/></g>'; } },
+    { nome:"Cozinha", re:/cozinha|sabor|lanche|minimercado/i, espera:["O cheiro está bom! Já posso servir?","Estou mexendo a panela. Cadê o povo?"], passou:["Quem ainda está repetindo o prato?","Deixa um pouquinho para mim!"],
+      arte:function(){ return '<path fill="#fff" stroke="#6B5E43" stroke-width="1.5" d="M44 31V18Q34 16 38 6Q44 -4 54 0Q60 -8 68 0Q80 -4 83 7Q85 16 76 18V31Q60 25 44 31z"/>'+bracoE("M25 106L15 132L22 140")+'<g class="e-toca"><path d="M58 140L80 106" stroke="#8A5A2B" stroke-width="5" stroke-linecap="round"/>'+bracoE("M96 106L106 130L90 124")+mao("M83 121L76 116")+'</g><path fill="#5C6470" stroke="#1E1B16" stroke-width="2" d="M28 132H92L88 160H32z"/><path d="M24 132H96" stroke="#1E1B16" stroke-width="5" stroke-linecap="round"/>'+mao("M24 142h5"); } },
+    { nome:"Correios", re:/correio/i, espera:["Chegou carta! Cadê os Correios?","Correios, tem muito coração esperando!"], passou:["Ainda tem carta para entregar?","Correios, essa é a última carta?"],
+      arte:function(){ return '<path fill="#2F62B5" d="M42 33Q42 13 60 13Q78 13 78 33Q60 26 42 33z"/><path fill="#FFD43B" d="M42 33Q60 24 78 32L85 37Q62 31 42 33z"/><path d="M88 82L34 134" stroke="#6B4428" stroke-width="5"/><rect x="30" y="128" width="38" height="28" rx="4" fill="#9A6636" stroke="#5B371F" stroke-width="2"/><path d="M31 130L49 143L67 130" fill="none" stroke="#5B371F" stroke-width="2"/>'+ergue('<rect x="89" y="38" width="34" height="23" rx="2" fill="#fff" stroke="#6B5E43" stroke-width="2"/><path d="M90 40L106 52L122 40" fill="none" stroke="#C93A2E" stroke-width="2"/>'); } },
+    { nome:"Boas-Vindas", re:/boas/i, espera:["Boas-Vindas, já estou na porta! Vamos?","Quem vai comigo buscar a turma?"], passou:["Boas-Vindas, o povo se perdeu no caminho?","Falta muito para chegar?"], arte:function(){ return placa("Bem-vindos!"); } },
+    { nome:"Equipe de Sala", re:/\bsala\b/i, espera:["Vou fazer a chamada! Cadê a Sala?","Equipe de Sala, está todo mundo aí?"], passou:["Sala, já posso fechar a lista?","Ainda falta alguém na chamada?"],
+      arte:function(){ return bracoE("M25 106L16 134L28 140")+'<rect x="34" y="104" width="42" height="52" rx="4" fill="#8A5A2B"/><rect x="38" y="110" width="34" height="42" fill="#fff"/><rect x="47" y="100" width="16" height="9" rx="3" fill="#5C6470"/><path d="M42 120l3 3 5-6M42 132l3 3 5-6" fill="none" stroke="#1F8A4C" stroke-width="2.5"/><path d="M54 121h14M54 133h14M54 145h14M42 145h7" stroke="#6B5E43" stroke-width="2"/>'+mao("M33 140h5")+'<g class="v-toque">'+bracoE("M96 106L105 138L92 134")+'<path d="M84 126L66 136" stroke="#2563C9" stroke-width="4" stroke-linecap="round"/>'+mao("M86 131L79 129")+'</g>'; } },
+    { nome:"Círculos", re:/c[ií]rculo/i, espera:["Guardei um lugar na roda. Vamos?","Círculos, já posso entrar na roda?"], passou:["A conversa está boa, não é?","Círculos, só mais uma partilha?"],
+      arte:function(){ var c = ["#C93A2E","#2563C9","#1F8A4C","#EE7A00","#8A4FA3","#C79200"]; return bracoE("M25 106L16 130")+bracoE("M96 106L105 130")+'<g class="e-balanca"><rect x="20" y="102" width="80" height="54" rx="4" fill="#fff" stroke="#6B5E43" stroke-width="2"/>'+c.map(function(x, i){ var a = i*Math.PI/3; return '<circle cx="'+(60+17*Math.cos(a)).toFixed(1)+'" cy="'+(129+17*Math.sin(a)).toFixed(1)+'" r="6" fill="'+x+'"/>'; }).join("")+'<path d="M60 121v16M54 126h12" stroke="#1E1B16" stroke-width="3"/>'+mao("M19 128v6M101 128v6")+'</g>'; } },
+    { nome:"Sociodrama", re:/sociodrama|teatro/i, espera:["Sociodrama, já decorei a minha fala!","Abram as cortinas! Cadê o elenco?"], passou:["Essa já é a cena final?","Sociodrama, já posso aplaudir?"],
+      arte:function(){ return ergue('<path fill="#FFD43B" stroke="#1E1B16" stroke-width="2" d="M90 28Q106 34 122 28V46Q122 63 106 65Q90 63 90 46z"/><path d="M96 42q3-4 6 0M110 42q3-4 6 0M97 50q9 10 18 0" fill="none" stroke="#1E1B16" stroke-width="2.5" stroke-linecap="round"/>'); } },
+    { nome:"Espiritualidade", re:/espiritualidade/i, espera:["Vamos rezar? Eu já estou aqui!","Espiritualidade, já abri a Palavra!"], passou:["Rezar com vocês é tão bom!","A oração continua no caminho. Vamos?"],
+      arte:function(){ return bracoE("M25 106L15 132L24 142")+bracoE("M96 106L106 132L97 142")+'<path fill="#fff" stroke="#8E1C0A" stroke-width="3" stroke-linejoin="round" d="M60 116Q44 106 26 112V146Q44 140 60 150Q76 140 94 146V112Q76 106 60 116z"/><path d="M60 116V150" stroke="#8E1C0A" stroke-width="2"/><path d="M43 116v20M36 123h14" stroke="#C79200" stroke-width="3"/><path d="M68 121l18-3M68 128l18-3M68 135l18-3" stroke="#6B5E43" stroke-width="1.5"/>'+mao("M24 138h5M91 138h5"); } },
+    { nome:"Vigília", re:/vig[ií]lia/i, espera:["Já acendi a vela. Quem reza comigo?","Vigília, estou esperando vocês!"], passou:["Fiquem mais um pouco... brincadeira!","Vigília, vamos ao próximo passo?"],
+      arte:function(){ return '<rect x="54" y="102" width="13" height="44" rx="2" fill="#FFF1C4" stroke="#A89B74" stroke-width="1.5"/><g class="e-chama"><path fill="#EE7A00" d="M60.500 80Q71 93 60.500 101Q50 93 60.500 80z"/><path fill="#FFD43B" d="M60.500 89Q65 95 60.500 100Q56 95 60.500 89z"/></g>'+bracoE("M25 106L18 138L40 136")+bracoE("M96 106L103 138L81 136")+mao("M48 135h7M66 135h7"); } },
+    { nome:"Coordenação", re:/coordena|dirigente/i, espera:["Atenção, coordenação! Posso começar?","Coordenação, precisa de ajuda? Estou aqui!"], passou:["Coordenação, quem avisa a próxima equipe?","Atenção: o relógio correu!"],
+      arte:function(){ return bracoE("M25 106L20 146")+'<g class="e-toca"><path fill="#FFD43B" stroke="#1E1B16" stroke-width="2" stroke-linejoin="round" d="M73 60L110 42V86L73 70z"/><path d="M116 54l7-4M117 64h8M116 74l7 4" stroke="#1E1B16" stroke-width="2.5" stroke-linecap="round"/></g>'+bracoE("M95 108L108 112L98 96")+mao("M94 88L90 80"); } },
+    { nome:"Biscoito", re:/biscoito/i, espera:["Biscoito, guardei um para você!","Cadê o Biscoito? Já estou rindo!"], passou:["Biscoito, só mais uma graça!","Quem comeu o último biscoito?"],
+      arte:function(){ return ergue('<circle cx="106" cy="46" r="17" fill="#D9983F" stroke="#8A5A2B" stroke-width="2"/><g fill="#4A2A17"><circle cx="99" cy="41" r="2.6"/><circle cx="109" cy="37" r="2.6"/><circle cx="114" cy="47" r="2.6"/><circle cx="105" cy="50" r="2.6"/><circle cx="98" cy="53" r="2.2"/></g>'); } }
+  ];
+  /* equipe sem desenho próprio: Jesus segura uma placa com o nome dela */
+  function cenaDa(nome){
+    return EQUIPES.find(function(x){ return x.re.test(nome); }) || { nome:nome, espera:["É a vez de vocês! Vamos?","Estou esperando vocês!"], passou:["Já estão terminando?","Precisam de uma mãozinha?"], arte:function(){ return placa(nome); } };
+  }
+  function equipeDaVez(){
+    var t = document.querySelector("#nowcard .now-team,.tv-team"), n = t && t.firstChild;
+    var s = n && n.nodeType===3 ? n.textContent.split(" · ")[0].trim() : "";
+    if(!s || /^(no roteiro|começou|às |\d)/i.test(s)) return null;
+    var l = s.split("/").map(function(x){ return x.trim(); }).filter(Boolean); M.e = M.e || 0;
+    return l.length ? cenaDa(l[M.e % l.length]) : null;   // duas equipes na mesma atividade se revezam
+  }
+  function sairGraca(){ var g = document.querySelector(".graca"); if(g) g.remove(); }
+  function graca(e, eq, dita){
+    sairGraca();
+    M.g = M.g || 0; M.e = M.e || 0;
+    var c = eq ? { tipo:"espia", espera:eq.espera, passou:eq.passou } : GRACA[M.g % GRACA.length], l = c[e==="passou" || e==="espera" ? e : "andando"] || c.espera, fala = dita || (eq ? (l.find(nova) || sorteia(l)) : l[Math.floor(M.g/GRACA.length) % l.length]);
+    if(dita){ /* o recado para a equipe não gasta as outras falas */ }
+    else if(eq){ M.e++; M.u = M.u.filter(function(x){ return l.indexOf(x) < 0; }); M.u.push(fala); } else M.g++;
+    try{ localStorage.setItem("solVisitas", JSON.stringify(M)); }catch(x){}
+    var g = el('<div class="graca '+c.tipo+'" aria-hidden="true"><div class="g-fig"><span class="g-fala"><b>Jesus</b>'+fala+'</span><div class="g-cena"></div></div></div>'), cena = g.querySelector(".g-cena");
+    if(c.ref) g.querySelector(".g-fala b").textContent = "Jesus · "+c.ref;
+    if(eq){
+      g.querySelector(".g-fala b").textContent = "Jesus · "+eq.nome;
+      var j = el(visita(["jesus","",""], "aceno", 0)).querySelector("svg");
+      j.querySelectorAll(".v-g").forEach(function(x){ x.remove(); }); j.removeAttribute("style"); j.setAttribute("width", "150");
+      j.insertAdjacentHTML("beforeend", eq.arte()); cena.appendChild(j);
+    }
+    else if(c.arte) cena.innerHTML = c.arte();
+    else if(c.tipo==="espia"){ var s = el(visita(["jesus","",""], M.g % 2 ? "abre" : "relogio", 0)); cena.dataset.g = s.dataset.g; s = s.querySelector("svg"); s.removeAttribute("style"); s.setAttribute("width", "150"); cena.appendChild(s); }
+    else cena.innerHTML = c.tipo==="bici" ? bicicleta() : corredor(true)+corredor(false);
+    /* fica logo acima da barra de baixo */
+    var nav = document.querySelector(".bnav"), r = nav && !document.body.classList.contains("telao") && nav.getBoundingClientRect();
+    if(r && r.height && r.top > innerHeight/2) g.style.bottom = Math.max(0, innerHeight - r.top)+"px";
+    document.body.appendChild(g); setTimeout(function(){ g.remove(); }, 8000);
+  }
+  function visitas(fe){
+    var s = document.querySelectorAll(".solw"), e = document.body.dataset.est, t = performance.now(); if(!s.length) sairGraca(); if(!s.length || !e || document.hidden) return;
+    if(e !== V.est){ V.est = e; V.n = 0; V.prox = Math.max(t + 6000, V.ult + FOLGA); }
+    if(!fe && avisoEquipe(e, t)){ /* a vez da equipe passa na frente das visitas */ }
+    else if(fe || t >= V.prox) chamar(e, t, fe);
+    var on = t - V.ini < DURA;
+    s.forEach(function(w){
+      var id = on ? String(V.id) : ""; if((w.dataset.v || "") === id) return;
+      w.querySelectorAll(".visita,.visita-fala").forEach(function(x){ x.remove(); });
+      if(on) w.insertAdjacentHTML("beforeend", V.html(Math.round(t - V.ini)));
+      w.dataset.v = id;
+    });
+  }
+  function visita(f, gesto, passou){
+    var p = PESSOAS[f[0]], maria = f[0]==="maria";
+    var pele = '#E0AC7E', manga = p.manga;
+    var corpo = p.corpo ? p.corpo : maria
+      ? '<path fill="#2F62B5" d="M30 88Q28 14 60 14Q92 14 90 88Q102 104 104 160H16Q18 104 30 88z"/><path fill="#F7D9DE" d="M46 76Q60 86 74 76L84 160H36z"/><path fill="#fff" d="M40 74Q36 21 60 21Q84 21 80 74Q60 90 40 74z"/><path fill="#CF9A6D" d="M53 58h14v16q-7 6-14 0z"/><ellipse cx="60" cy="47" rx="15" ry="19" fill="'+pele+'"/><path fill="#5B371F" d="M44 47Q43 26 60 26Q77 26 76 47Q72 34 60 31Q48 34 44 47z"/><path class="v-boca" d="M55 57Q60 61 65 57"/>'
+      : '<path fill="#5B371F" d="M38 44Q36 16 60 16Q84 16 82 44L86 76Q72 84 60 82Q48 84 34 76z"/><path fill="#FFF8E8" d="M60 78Q90 78 98 104L104 160H16L22 104Q30 78 60 78z"/><path fill="#B93A2B" d="M28 86Q38 79 48 79L99 138L103 160H82z"/><ellipse cx="60" cy="47" rx="15" ry="19" fill="'+pele+'"/><path fill="#5B371F" d="M44 47Q43 24 60 24Q77 24 76 47Q72 32 60 28Q48 32 44 47z"/><path fill="#5B371F" d="M45 50Q46 74 60 76Q74 74 75 50Q71 58 60 57Q49 58 45 50z"/><path class="v-boca clara" d="M55 63Q60 67 65 63"/>';
+    var rosto = '<g class="v-olhos"><circle cx="54" cy="46" r="2" fill="#2A1A10"/><circle cx="66" cy="46" r="2" fill="#2A1A10"/></g><path class="v-sobr" d="M50 40Q54 37 57 39M63 39Q66 37 70 40"/>';
+    function braco(p){ return '<path class="v-borda" d="'+p+'"/><path class="v-manga '+manga+'" d="'+p+'"/>'; }
+    var solto = braco('M25 106L20 146');
+    var bracos = '<g class="v-g g-relogio"><path class="v-borda" d="M25 106L24 138L44 130"/><path class="v-manga '+manga+'" d="M25 106L24 138L44 130"/><path class="v-mao" d="M47 129L70 122"/><path class="v-pulseira" d="M54 120L58 133"/><circle cx="56" cy="126.500" r="8.500" fill="#1E1B16"/><circle cx="56" cy="126.500" r="6.200" fill="#fff"/><path class="v-pont" d="M56 122.500V126.500L59 128"/>'
+      + '<g class="v-toque"><path class="v-borda" d="M96 106L102 138L92 128"/><path class="v-manga '+manga+'" d="M96 106L102 138L92 128"/><path class="v-mao" d="M89 125L81 119"/><path class="v-dedo" d="M81 118L68 119"/></g></g>'
+      /* mãos postas ou joinha */
+      + '<g class="v-g g-andando">' + (gesto==="reza"
+        ? braco('M25 106L24 138L46 134') + braco('M96 106L98 138L76 134') + '<path class="v-mao" d="M50 132L58 112M72 132L64 112"/><path class="v-sobr" d="M61 107V127"/>'
+        : solto + '<g class="v-toque">' + braco('M96 106L104 136L94 124') + '<circle cx="87" cy="115" r="8.500" fill="'+pele+'"/><path class="v-dedo" d="M87 111V98"/><path class="v-sobr" d="M81 114H88M81 118H88"/></g>') + '</g>'
+      /* acena */
+      + '<g class="v-g g-fim">' + solto + '<g class="v-aceno">' + braco('M92 106L107 100L106 78') + '<path class="v-mao" d="M106 69V58"/><path class="v-dedo" d="M104 57L99 47M106 56V43M108 57L113 47"/></g></g>'
+      /* abre as mãos */
+      + '<g class="v-g g-passou"><g class="v-ombros">' + braco('M27 106L25 136L17 120') + braco('M93 106L95 136L103 120') + '<path class="v-mao" d="M15 112L12 104M105 112L108 104"/><path class="v-dedo" d="M11 103L6 95M13 102L13 92M109 103L114 95M107 102L107 92"/></g></g>';
+    var d = ' style="--d:-'+passou+'ms"';   // o atraso continua do mesmo ponto quando a tela se redesenha
+    return '<div class="visita" data-g="'+gesto+'" aria-hidden="true"><svg viewBox="0 0 120 160"'+d+'><circle cx="60" cy="44" r="37" fill="#FFF6D6" stroke="#B98A00" stroke-width="3"/>'+corpo+rosto+bracos+'</svg></div><span class="visita-fala" aria-hidden="true"'+d+'><b>'+p.nome+(f[2] ? ' · '+f[2] : '')+'</b>'+f[1]+'</span>';
+  }
+  /* Mensagem do Chefe: chega como notificação, no mesmo horário em todos os celulares.
+     Se o roteiro está atrasado, acalma; se está em dia, alegra. São 8 horários e 8 textos de cada, então nada se repete no encontro. */
+  var HORAS = { "2027-1-15":["19:10","20:50"], "2027-1-16":["09:15","14:20","17:00"], "2027-1-17":["09:20","13:40","16:30"] };
+  var CHEFE = {
+    calma:[
+      ["Eu sei que o coração de vocês apertou agora.|Vocês prepararam tudo com tanto carinho, e alguma coisa saiu diferente. Calma. Eu estou neste barco com vocês, e não vou descer dele.|Lembram daquela noite no mar? O vento era forte, as ondas entravam no barco, e os meus amigos acharam que eu não me importava. Eu me importava. Eu estava ali o tempo todo.|É assim agora também. Antes de resolver o que falta, olhem uns para os outros e lembrem por quem vocês vieram. Não foi por um roteiro perfeito. Foi por mim, e por jovens que eu amo com um amor que vocês nem conseguem medir.|Respirem. A noite está só começando, e ela é minha.","Mc 4,39"],
+      ["O relógio atrasou. O meu amor, não.|Antes de vocês pensarem neste encontro, eu já sonhava com cada jovem que entrou por aquele portão. Nenhum minuto perdido tira isso de mim.|Hoje, enquanto vocês olhavam para as horas, eu olhava para os rostos. Vi quem entrou com medo de não ser aceito. Vi quem quase desistiu de vir. E vi o abraço que vocês deram, sem saber que era exatamente dele que aquele coração precisava.|Vocês contam os minutos que faltaram. Eu conto os corações que se abriram.|Então não levem para casa a lista do que deu errado. Deixem comigo. Eu fico acordado cuidando dela.|Descansem o coração. Amanhã eu acordo vocês, e a gente continua junto.","Mt 6,34"],
+      ["Por que carregar tudo sozinho, se eu estou bem do seu lado?|Me entregue essa preocupação. Pode ser agora mesmo, em silêncio, no meio do corredor.|Eu conheço também aquela outra, a que você trouxe de casa e não contou a ninguém. Você veio servir com o coração pesado, e ainda assim sorriu para todo mundo. Eu vi. E fiquei comovido.|Você cuida de tanta gente. Deixe que eu cuide de você. Não precisa achar palavras bonitas: diga só “Jesus, me ajuda”, e eu entendo o resto.|Faça com amor o que cabe nas suas mãos. O que não couber, deixe nas minhas.","1Pd 5,7"],
+      ["Eu vi você correndo desde cedo. Vi quando disse “está tudo bem”, já sem forças.|Venha cá um instante. Você não precisa me mostrar serviço, só me deixar abraçar você.|Eu não chamei você porque era forte. Chamei porque amo você. E continuo amando do mesmo jeito quando a voz falha, quando a paciência acaba, quando dá vontade de chorar escondido.|Se precisar chorar, chore comigo. Eu também já chorei. Nenhuma lágrima sua cai no chão sem que eu a recolha.|Descanse a cabeça no meu ombro. Beba uma água, peça ajuda a um irmão. O encontro continua de pé, porque quem o sustenta sou eu.|Depois a gente volta. Juntos, fica mais leve.","Mt 11,28"],
+      ["O cansaço chegou, e às vezes uma palavra sai mais dura do que a gente queria.|Se alguém machucou você hoje, perdoe. Se foi você, vá lá e dê um abraço. Eu vou junto.|Eu sei que pedir perdão custa. Mas, na noite em que tudo doía em mim, eu me ajoelhei e lavei os pés dos meus amigos. Até os pés de quem ia me deixar sozinho.|Eu não escolhi uma equipe perfeita. Escolhi vocês, com esse jeito, esses limites e esse coração enorme. E coloquei um ao lado do outro porque um precisa do outro.|Não deixem que uma palavra dita no cansaço valha mais do que tudo o que já viveram juntos.|Os jovens podem esquecer o horário. O jeito como vocês se amam, eles não esquecem.","Jo 13,35"],
+      ["Tanta coisa para resolver, não é?|Eu amo ver você servindo. Mas sinto falta de você quando a correria leva até a nossa conversa.|Lembra de quando você me conheceu? Do dia em que chorou sem saber explicar, e sentiu que alguém finalmente via você por inteiro? Era eu. E eu ainda olho para você daquele mesmo jeito.|Você passou o dia falando de mim. Agora me deixe falar com você. Como está o seu coração, de verdade? Pode me contar. Eu tenho todo o tempo do mundo para você.|Pare um minuto. Olhe para mim. Foi por mim que você veio, e é por você que eu estou aqui.","Lc 10,41"],
+      ["Não foi como vocês imaginaram. Eu sei, e vi o quanto vocês tentaram.|Mas olhe em volta: há um jovem sorrindo que chegou aqui chorando por dentro. Isso nenhum imprevisto estraga.|Eu sei o que é parecer que tudo deu errado. Numa sexta-feira, quem olhava para a cruz pensou que tinha acabado. E era ali, naquele silêncio, que eu estava salvando o mundo.|Por isso não tenha medo do que saiu do lugar. Eu costumo entrar justamente pelas frestas, onde o plano falhou e sobrou só o amor.|Receba a minha paz. Eu não estou decepcionado com você. Eu tenho orgulho de você.","Jo 14,27"],
+      ["Falta pouco, e eu sei que o corpo já dói.|Eu também conheço o cansaço de quem ama até o fim. Cada passo seu nestes dias, eu guardei comigo.|Guardei a noite mal dormida, o pé inchado, a comida que esfriou no prato porque alguém precisou de você. Guardei a oração que você fez baixinho, pedindo forças, e que achou que ninguém ouviu.|Um dia, um destes jovens vai passar por uma noite difícil e vai se lembrar destes três dias. Talvez não lembre o seu nome. Mas vai se lembrar de que foi amado, e vai me procurar. E isso começou no seu sim cansado de hoje.|Coragem, só mais um pouco. Eu estou segurando a sua mão, e não vou soltar.","Jo 16,33"]
+    ],
+    alegria:[
+      ["Vocês nem imaginam a minha alegria esta noite.|Foram tantos dias de oração, de reunião, de renúncia. E agora eles chegaram! Cada jovem que entrou, eu chamei pelo nome.|Há um que veio só para agradar a mãe. Há outro que fazia tempo não ouvia um “que bom que você veio”. Há quem esteja rindo alto para ninguém perceber a tristeza. Vocês não sabem quem são. Eu sei, e trouxe cada um até vocês.|Um dia, alguém também esperou por você numa porta, com um sorriso. Hoje é você quem está na porta.|Quando abraçarem um deles, abracem devagar. Sou eu chegando perto.|Obrigado por me emprestarem as mãos e o sorriso para recebê-los.","Sl 37,5"],
+      ["Hoje eu olhei para cada um de vocês e lembrei do dia em que me disseram sim.|Talvez você já tenha esquecido. Eu, não. Aquele sim trouxe você até aqui, e hoje ele alcançou outros corações.|Eu me lembro de tudo: da sua voz, do frio na barriga, da dúvida se você era digno. Eu nunca procurei gente pronta. Procurei um coração que me deixasse entrar, e encontrei o seu.|Depois vieram dias em que você se afastou, e outros em que achou que eu tinha me cansado de você. Eu nunca me cansei. Fiquei perto, esperando, com a mesma alegria do primeiro dia.|Quando apagar a luz, não repasse o que faltou. Só me diga boa-noite. Eu vou gostar tanto de ouvir.|Durma em paz. Você me fez feliz hoje.","Jo 15,11"],
+      ["Está bonito de ver.|Cada um no seu lugar, um cuidando do outro, e eu no meio de vocês. Era assim que eu sonhava.|Escutem o barulho lá fora: o riso, o canto, os passos no corredor. Para vocês é a correria do encontro. Para mim, é música.|Nada disso nasceu hoje. Nasceu nas reuniões em que veio pouca gente, nas orações feitas em casa, nas vezes em que vocês pensaram em largar tudo e ficaram. Eu estava em cada uma delas.|Alegrem-se comigo! Vocês são os ramos, e eu sou a videira. Enquanto ficarem em mim, o fruto não vai faltar.|Não soltem a minha mão agora que está tudo bem. É nas horas boas que eu mais gosto de ouvir a sua voz.","Jo 15,5"],
+      ["Está tudo no seu tempo. Então posso pedir uma coisa?|Há um jovem aqui que ainda está calado, achando que ninguém reparou nele. Eu reparei.|Ele olha para a porta de vez em quando. Ri quando os outros riem, mas por dentro se pergunta se alguém sentiria a falta dele. Eu sentiria. Eu deixaria noventa e nove para ir buscá-lo.|Só que hoje eu quero ir com os seus pés. Quero perguntar o nome dele com a sua voz, e ficar um pouco ao lado dele com a sua paciência.|Você não precisa ter resposta para tudo. Basta que ele perceba que você ficou.|Chegue perto e sorria. Talvez, por você, ele descubra hoje que é amado.","Ecl 3,1"],
+      ["Quero falar com você, que ninguém viu hoje.|Você que lavou, carregou, varreu, rezou em silêncio e não apareceu em nenhuma foto. Eu vi. Eu estava lá, bem do seu lado.|Eu vivi trinta anos assim, escondido em Nazaré, trabalhando com as mãos, sem ninguém bater palmas. Por isso eu conheço tão bem o valor do que você faz.|Quando um jovem encontra a mesa posta, a sala limpa, a capela em silêncio, ele não sabe que foi você. Mas ele se sente esperado. E é nessa hora que o coração dele começa a se abrir para mim.|Se hoje o seu coração perguntou “será que faz diferença?”, escute a minha resposta: faz, e muita.|Nada do que você fez por amor se perdeu. Muito obrigado, de todo o meu coração.","Mt 6,4"],
+      ["Está tudo tão bem que eu vim só dizer que amo você.|Não pelo que você faz por mim. Eu já amava antes, e vou continuar amando quando tudo isto acabar.|Eu conheço a sua história inteira, até a página que você tem vergonha de reler. E não há nela uma linha que me faça amar menos você. Na cruz, foi também no seu nome que eu pensei.|Você passa o dia dizendo aos jovens que eles são amados. Hoje eu quero que você acredite nisso para você também.|Eu estou ali, na capela, em silêncio. Vejo passar gente apressada pela porta, e espero. Não para cobrar nada. É saudade.|Passe na capela quando puder. Não precisa trazer nada. Só venha ficar um pouco comigo.","Lc 10,42"],
+      ["Lembra do prato que você serviu? Da água que levou? Do abraço em quem estava chorando?|Era eu.|Eu estava com sede naquele que não pediu, mas você percebeu. Eu era o recém-chegado que não conhecia ninguém, e você puxou uma cadeira. Eu chorava no canto, e você não perguntou nada: só me abraçou.|Você achou que estava cumprindo uma tarefa. Você estava me tocando.|Às vezes você me procura longe, e pergunta onde eu estou. Eu estive tão perto hoje que você sentiu o meu coração bater no abraço de um deles.|Em cada jovem que você cuidou nestes dias, foi de mim que você cuidou. Eu nunca vou esquecer.","Mt 25,40"],
+      ["Olhe para eles agora. Lembra de como chegaram na sexta?|Há corações que voltaram a bater com esperança. Vocês plantaram, muitas vezes com lágrimas, e eu vou continuar cuidando de cada semente.|Daqui a pouco as salas ficam vazias, os cartazes saem da parede, e vai dar aquele aperto no peito. Eu também vou sentir. Mas o que aconteceu aqui não cabe numa sala, e não acaba quando a luz se apaga.|Haverá mães abraçando filhos diferentes esta noite. Haverá joelhos que voltam a se dobrar depois de anos. E em cada um desses milagres há um pedacinho do seu cansaço, da sua oração, do seu amor.|Obrigado por ter dito sim. Obrigado por ter ficado. Eu escolheria você de novo.|O encontro está terminando. O nosso, não. Vou para casa com você.","Mc 4,8"]
+    ]
+  };
+  function fecharChefe(){ var c = document.getElementById("chefe"); if(c) c.remove(); }
+  function lerChefe(id){ if(id) try{ localStorage.setItem("solChefe", id); }catch(e){} fecharChefe(); }
+  function abrirChefe(m, id, foto){
+    fecharChefe();
+    var c = el('<div class="carta" id="chefe" role="dialog" aria-modal="true" aria-labelledby="carta-t"><div class="carta-c"><h2 id="carta-t">Chefe</h2>'+m[0].split("|").map(function(x){ return '<p>'+x+'</p>'; }).join("")+'<p class="carta-v">Para ler e rezar: '+m[1]+'</p><button type="button">Amém</button></div></div>');
+    c.firstChild.insertBefore(foto, c.firstChild.firstChild);
+    var b = c.querySelector("button"); b.addEventListener("click", function(){ lerChefe(id); });
+    c.addEventListener("keydown", function(e){ if(e.key==="Tab") e.preventDefault(); if(e.key==="Escape"){ e.stopPropagation(); lerChefe(id); } });
+    document.body.appendChild(c); b.focus({ preventScroll:true });
+  }
+  /* fica piscando até a pessoa abrir; só conta como lida ao tocar em Amém. Ao rolar a tela, encolhe para a foto e não cobre o cronômetro */
+  function encolheChefe(){ var c = document.querySelector(".chefe"); if(c) c.classList.toggle("mini", window.scrollY > 60); }
+  window.addEventListener("scroll", encolheChefe, { passive:true });
+  function mostrarChefe(m, id, hora){
+    fecharChefe();
+    var c = el('<div class="chefe" id="chefe" role="status"><button type="button" class="chefe-a"><span class="chefe-f" aria-hidden="true"></span><span class="chefe-n" aria-hidden="true">1</span><span class="chefe-t"><span class="chefe-q"><b>Chefe</b><span>'+(hora || 'agora')+'</span></span><span class="chefe-r">Mandou uma mensagem para você</span></span></button></div>');
+    var s = el(visita(["jesus","",""], "aceno", 0)).querySelector("svg");
+    s.querySelectorAll(".v-g").forEach(function(g){ g.remove(); }); s.removeAttribute("style"); s.setAttribute("viewBox", "20 4 80 80");
+    c.querySelector(".chefe-f").appendChild(s);
+    c.querySelector(".chefe-a").addEventListener("click", function(){ abrirChefe(m, id, c.querySelector(".chefe-f")); });
+    document.body.appendChild(c); encolheChefe();
+  }
+  function vigiaChefe(){
+    /* emergência médica, janelas abertas e telão vêm sempre antes */
+    var ocupado = document.hidden || document.body.classList.contains("telao") || document.querySelector(".med-alerta,.med-banner,.guia,.overlay,.inst");
+    if(document.getElementById("chefe")){ if(document.querySelector(".carta") && document.querySelector(".med-alerta,.med-banner,.guia")) fecharChefe(); return; }
+    if(ocupado) return;
+    var n = now(), tr = S.treino ? "treino " : "", dia = n.getFullYear()+"-"+(n.getMonth()+1)+"-"+n.getDate(), min = n.getHours()*60+n.getMinutes(), k = 0, ult = null;
+    Object.keys(HORAS).forEach(function(d){ HORAS[d].forEach(function(h){
+      var i = k++, p = h.split(":"), passou = min - p[0]*60 - p[1]; if(d === dia && passou >= 0) ult = { i:i, id:tr+d+" "+h, h:h };
+    }); });
+    /* a última do dia espera por quem ainda não abriu */
+    if(!ult) return;
+    try{ if(localStorage.getItem("solChefe")===ult.id) return; }catch(e){ return; }
+    var ruim = document.body.dataset.est==="passou" || document.querySelector(".stats:not(.vstats) .stat:first-child:is(.s-late,.s-bad)");
+    mostrarChefe(CHEFE[ruim ? "calma" : "alegria"][ult.i], ult.id, ult.h);
+  }
+  return { visitas:visitas, vigiaChefe:vigiaChefe };
+  })();
+
   /* ---------- VISUAL SOL DA PENHA: logo e anel do cronômetro ---------- */
   var LOGO_PENHA = "data:image/png;base64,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";
   function raioHTML(i, extra){ return '<path d="M130 8V31" transform="rotate('+(i*6+3)+' 130 130)"'+(extra || ' class="r"')+'/>'; }
   var ANEL = (function(){
-    var r = "", g = "", i; for(i=0;i<60;i++) r += raioHTML(i);
+    var r = "", g = "", a = "", b = "", i, o; for(i=0;i<60;i++) r += raioHTML(i);
+    for(i=0;i<15;i++){ o = ' opacity="'+(1-i/15).toFixed(2)+'"'; a += raioHTML(-i, o); b += raioHTML(i-1, o); }
     for(i=0;i<18;i++) g += raioHTML(-i, ' opacity="'+(1-i/18).toFixed(2)+'"');
-    return '<svg viewBox="0 0 260 260" aria-hidden="true"><circle cx="130" cy="130" r="130" fill="#fff"/>'+r+'<g class="cometa">'+g+'</g></svg>';
+    return '<svg viewBox="0 0 260 260" aria-hidden="true"><circle cx="130" cy="130" r="130" fill="#fff"/>'+r+'<g class="cometa">'+g+'</g><g class="mal">'+a+'</g><g class="mal b">'+b+'</g></svg>';
   })();
   var NOME_ESTADO = { andando:"Acontecendo agora", acabando:"Está acabando", fim:"Últimos minutos", passou:"Tempo esgotado" };
-  function novoAnel(){ var d = document.createElement("div"); d.className = "solw"; d.innerHTML = ANEL; return d; }
+  function novoAnel(){ var d = document.createElement("div"); d.className = "solw"; d.innerHTML = ANEL; d.querySelectorAll(".mal").forEach(function(g){ g.style.animationDelay = "-"+Math.round(performance.now()%6000)+"ms"; }); return d; }
   function porLogo(pai, cls){ if(pai && !pai.querySelector("."+cls)){ var i = document.createElement("img"); i.className = cls; i.alt = ""; i.src = LOGO_PENHA; pai.insertBefore(i, cls==="sol-logo" ? null : pai.firstChild); } }
   function vestirSol(){
     var tb = document.querySelector(".topbar"), nc = document.getElementById("nowcard"), tv = document.querySelector(".tv-now");
@@ -5616,7 +6130,7 @@ body.sol:has(.operator) #nowcard .solw{width:204px;height:204px;margin:8px auto}
     if(tv && tv.querySelector(".tv-timer") && !tv.querySelector(".solw")){ var b = novoAnel(); porLogo(b, "sol-logo"); tv.insertBefore(b, tv.firstChild); }
   }
   /* verde: andando · laranja: último quarto do tempo · vermelho: últimos 10% ·
-     vermelho girando: esgotado · azul: esperando */
+     vermelho girando: esgotado · azul com duas luzes cruzando: esperando */
   function colorirAnel(ns){
     document.querySelectorAll("#nowcard,.tv-now").forEach(function(c){
       var t = c.querySelector(".now-timer,.tv-timer"), w = c.querySelector(".solw"), f = null, e = "espera"; if(!t) return;
@@ -5703,6 +6217,7 @@ body.sol:has(.operator) #nowcard .solw{width:204px;height:204px;margin:8px auto}
       el.style.stroke = mix(dur>0 ? elapsed/dur : 1);
     });
     colorirAnel(ns);
+    APARICOES.visitas(); APARICOES.vigiaChefe();
   }
 
   /* =====================================================================
